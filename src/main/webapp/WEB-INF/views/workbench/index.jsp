@@ -254,21 +254,24 @@
                             <span>常用动作一步直达</span>
                         </header>
 
-                        <div class="quick" style="--quick-cols:${me.deptLeader ? 4 : 3}">
+                        <div class="quick" style="--quick-cols:${me.deptLeader ? 5 : 4}">
                             <a class="quick__btn" href="${ctx}/report/edit?date=${todayDate}">
                                 <svg class="i"><use href="#i-edit"/></svg><span>写日报</span>
                             </a>
                             <a class="quick__btn" href="${ctx}/weekly/edit">
                                 <svg class="i"><use href="#i-doc"/></svg><span>写周报</span>
                             </a>
+                            <a class="quick__btn" href="${ctx}/mine">
+                                <svg class="i"><use href="#i-gauge"/></svg><span>我的看板</span>
+                            </a>
+                            <a class="quick__btn" href="${ctx}/message">
+                                <svg class="i"><use href="#i-bell"/></svg><span>消息中心</span>
+                            </a>
                             <c:if test="${me.deptLeader}">
                                 <a class="quick__btn" href="${ctx}/board">
                                     <svg class="i"><use href="#i-chart"/></svg><span>数据看板</span>
                                 </a>
                             </c:if>
-                            <a class="quick__btn" href="${ctx}/message">
-                                <svg class="i"><use href="#i-bell"/></svg><span>消息中心</span>
-                            </a>
                         </div>
                     </article>
                 </div>

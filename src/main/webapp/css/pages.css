@@ -3042,3 +3042,798 @@ flex-wrap: wrap;
 flex: 1 1 30%;
 }
 }
+
+/* =====================================================================
+   mine : 「我的看板」（员工视角）
+   ---------------------------------------------------------------------
+   本页只画自己的东西：项目时间线 + 个人日报周报。
+   时间线的坐标由 MyBoardServlet.layout() 算好，这里只负责"坐标怎么长"：
+   节点绝对定位在 left，卡片挂在轴上/轴下（lane 0/1 交错）。
+   ===================================================================== */
+.pg-mine .mine {
+display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.pg-mine .mine__head {
+display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 4px 2px 0;
+}
+.pg-mine .mine__date {
+margin: 0 0 14px;
+  color: rgba(40, 38, 36, 0.42);
+  font-size: 13px;
+  letter-spacing: 0.4px;
+}
+.pg-mine .mine__greet {
+margin: 0;
+  color: var(--wl-text);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+}
+.pg-mine .mine__sub {
+margin: 12px 0 0;
+  color: rgba(40, 38, 36, 0.5);
+  font-size: 14px;
+}
+.pg-mine .mine__cta {
+height: 44px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 10px;
+  background: var(--wl-primary);
+  color: #fff;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  transition: var(--wl-motion);
+}
+.pg-mine .mine__cta:hover, .pg-mine .mine__cta:focus {
+background: #4a566a;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* ---- 四个数 ---- */
+.pg-mine .kpi-grid {
+display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.pg-mine .kpi {
+padding: 20px 22px 18px;
+  border: 1px solid var(--wl-border);
+  border-radius: var(--wl-radius-card);
+  background: var(--wl-card);
+  box-shadow: var(--wl-shadow-card);
+  transition: var(--wl-motion);
+}
+.pg-mine .kpi:hover {
+transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(40, 38, 36, 0.06);
+}
+.pg-mine .kpi__label {
+margin: 0;
+  color: rgba(40, 38, 36, 0.5);
+  font-size: 14px;
+}
+.pg-mine .kpi__value {
+display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 10px 0 0;
+  color: var(--wl-text);
+  font-family: var(--wl-mono);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.5px;
+}
+.pg-mine .kpi__unit {
+color: rgba(40, 38, 36, 0.45);
+  font-family: var(--wl-font);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.pg-mine .kpi__hint {
+margin: 10px 0 0;
+  color: rgba(40, 38, 36, 0.38);
+  font-size: 12.5px;
+}
+.pg-mine .kpi.is-warm .kpi__value {
+color: var(--wl-camel-deep);
+}
+
+/* ---- 卡片头（本页自己的一套，不复用工作台的 scoped 规则） ---- */
+.pg-mine .card__head {
+display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+  padding-bottom: 12px;
+}
+.pg-mine .card__head h2 {
+margin: 0;
+  color: var(--wl-text);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+.pg-mine .card__head p {
+margin: 6px 0 0;
+  color: rgba(40, 38, 36, 0.4);
+  font-size: 12.5px;
+}
+.pg-mine .card__empty {
+margin: 20px 0 8px;
+  color: rgba(40, 38, 36, 0.35);
+  font-size: 13px;
+  text-align: center;
+}
+.pg-mine .card__more {
+display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  color: rgba(40, 38, 36, 0.42);
+  font-size: 12.5px;
+  text-decoration: none;
+  transition: color 0.25s var(--wl-ease);
+}
+.pg-mine .card__more .i {
+font-size: 13px;
+}
+.pg-mine .card__more:hover {
+color: var(--wl-primary);
+}
+.pg-mine .mine__rate {
+flex: none;
+  color: rgba(40, 38, 36, 0.4);
+  font-size: 13px;
+}
+.pg-mine .mine__rate b {
+color: var(--wl-primary);
+  font-family: var(--wl-mono);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* ---- 本周节奏（与工作台同一套圆点语义） ---- */
+.pg-mine .rhythm {
+display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 14px 0 4px;
+}
+.pg-mine .rhythm__day {
+display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--wl-motion);
+}
+.pg-mine .rhythm__label {
+color: rgba(40, 38, 36, 0.42);
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+.pg-mine .rhythm__dot {
+width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #efece7;
+  transition: var(--wl-motion);
+}
+.pg-mine .rhythm__day.is-done .rhythm__dot {
+background: var(--wl-primary);
+}
+.pg-mine .rhythm__day.is-missing .rhythm__dot {
+background: #ddd8d0;
+}
+.pg-mine .rhythm__day.is-overdue .rhythm__dot {
+background: var(--wl-camel);
+}
+.pg-mine .rhythm__day.is-today .rhythm__label {
+color: var(--wl-text);
+  font-weight: 700;
+}
+.pg-mine .rhythm__day.is-today .rhythm__dot {
+background: var(--wl-primary);
+  box-shadow:
+    0 0 0 3px var(--wl-card),
+    0 0 0 4px rgba(63, 74, 90, 0.18);
+}
+.pg-mine .rhythm__day.is-today.is-missing .rhythm__dot,
+.pg-mine .rhythm__day.is-today.is-future .rhythm__dot {
+background: #ddd8d0;
+}
+.pg-mine .rhythm__day:hover {
+transform: translateY(-2px);
+}
+.pg-mine .rhythm__day:hover .rhythm__dot {
+transform: scale(1.18);
+}
+
+/* ---- 近 8 周柱状 ---- */
+.pg-mine .wkbars {
+display: flex;
+  align-items: stretch;
+  gap: 10px;
+  height: 168px;
+  padding: 10px 0 0;
+}
+.pg-mine .wkbars__item {
+display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+.pg-mine .wkbars__rate {
+color: rgba(40, 38, 36, 0.38);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+}
+.pg-mine .wkbars__track {
+display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba(63, 74, 90, 0.035);
+  transition: background 0.3s var(--wl-ease);
+}
+.pg-mine .wkbars__track i {
+display: block;
+  width: 100%;
+  max-width: 34px;
+  border-radius: 5px 5px 3px 3px;
+  background: rgba(63, 74, 90, 0.3);
+  transition: height 0.55s var(--wl-spring), background 0.3s var(--wl-ease);
+}
+.pg-mine .wkbars__track i.is-full {
+background: var(--wl-primary);
+}
+.pg-mine .wkbars__item.is-current .wkbars__track {
+background: rgba(122, 106, 147, 0.09);
+}
+.pg-mine .wkbars__item.is-current .wkbars__track i {
+background: var(--wl-violet);
+}
+.pg-mine .wkbars__item:hover .wkbars__track {
+background: rgba(63, 74, 90, 0.07);
+}
+.pg-mine .wkbars__label {
+color: rgba(40, 38, 36, 0.4);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 我的周报 ---- */
+.pg-mine .wk {
+margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+.pg-mine .wk__item {
+display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 2px;
+  border-bottom: 1px solid rgba(231, 228, 222, 0.9);
+}
+.pg-mine .wk__item:last-child {
+border-bottom: none;
+  padding-bottom: 2px;
+}
+.pg-mine .wk__bar {
+flex: none;
+  width: 3px;
+  align-self: stretch;
+  min-height: 34px;
+  border-radius: 3px;
+  background: rgba(122, 106, 147, 0.55);
+}
+.pg-mine .wk__bar.is-done {
+background: var(--wl-primary);
+}
+.pg-mine .wk__body {
+flex: 1;
+  min-width: 0;
+}
+.pg-mine .wk__body b {
+color: var(--wl-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pg-mine .wk__body p {
+margin: 5px 0 0;
+  color: rgba(40, 38, 36, 0.48);
+  font-size: 13px;
+  line-height: 1.7;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ---- 最近日报（竖排时间线） ---- */
+.pg-mine .tl {
+position: relative;
+  margin: 0;
+  padding: 16px 0 0;
+  list-style: none;
+}
+.pg-mine .tl::before {
+content: '';
+  position: absolute;
+  left: 4.5px;
+  top: 24px;
+  bottom: 12px;
+  width: 1px;
+  background: rgba(63, 74, 90, 0.12);
+}
+.pg-mine .tl__item {
+position: relative;
+  padding: 0 0 20px 26px;
+  transition: transform 0.42s var(--wl-spring);
+}
+.pg-mine .tl__item:last-child {
+padding-bottom: 2px;
+}
+.pg-mine .tl__item:hover {
+transform: translateX(3px);
+}
+.pg-mine .tl__dot {
+position: absolute;
+  left: 0;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--wl-primary);
+  box-shadow: 0 0 0 2.5px var(--wl-card);
+}
+.pg-mine .tl__dot.is-draft {
+background: var(--wl-violet);
+}
+.pg-mine .tl__body {
+display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.pg-mine .tl__body b {
+color: var(--wl-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pg-mine .tl__body small {
+color: rgba(40, 38, 36, 0.38);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+   项目时间线（本页的核心）
+   ---------------------------------------------------------------------
+   一条横轴 + 上下交错的卡片。全部用绝对定位，坐标来自 Java：
+     .mtl__inner 的 width = axisWidth
+     节点             left = x（圆心，用 translateX(-50%) 归位）
+     卡片             left = x - 134（已收敛在轴内）
+   轴在容器垂直中线，卡片底部/顶部离轴 40px，中间用一根 22px 的细引线接上。
+   ===================================================================== */
+.pg-mine .mtl {
+padding: 20px 0 16px;
+  overflow: hidden;
+}
+.pg-mine .mtl__head {
+display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 22px;
+}
+.pg-mine .mtl__head h2 {
+margin: 0;
+  color: var(--wl-text);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+.pg-mine .mtl__head p {
+margin: 7px 0 0;
+  color: rgba(40, 38, 36, 0.4);
+  font-size: 12.5px;
+}
+.pg-mine .mtl__nav {
+display: flex;
+  gap: 6px;
+  flex: none;
+}
+.pg-mine .mtl__arrow {
+display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--wl-border);
+  border-radius: 8px;
+  background: #fcfbf9;
+  color: rgba(40, 38, 36, 0.5);
+  cursor: pointer;
+  transition: var(--wl-motion);
+}
+.pg-mine .mtl__arrow .i {
+font-size: 15px;
+}
+.pg-mine .mtl__arrow:hover {
+border-color: rgba(63, 74, 90, 0.24);
+  background: #fff;
+  color: var(--wl-text);
+}
+.pg-mine .mtl__arrow:active {
+transform: scale(0.94);
+}
+
+.pg-mine .mtl__rail {
+position: relative;
+  height: 500px;
+  margin-top: 10px;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  cursor: grab;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(63, 74, 90, 0.18) transparent;
+  -webkit-overflow-scrolling: touch;
+  user-select: none;
+}
+.pg-mine .mtl__rail.is-dragging {
+cursor: grabbing;
+}
+.pg-mine .mtl__rail:focus-visible {
+outline: 2px solid rgba(122, 106, 147, 0.45);
+  outline-offset: -2px;
+}
+.pg-mine .mtl__rail::-webkit-scrollbar {
+height: 6px;
+}
+.pg-mine .mtl__rail::-webkit-scrollbar-thumb {
+border-radius: 3px;
+  background: rgba(63, 74, 90, 0.16);
+}
+.pg-mine .mtl__rail::-webkit-scrollbar-track {
+background: transparent;
+}
+
+/* 只有一个项目：轴压到 300px 并下移到 78% 处，卡片挂在轴上方，
+   否则固定高度会在轴下面留出半屏空白 */
+.pg-mine .mtl__rail.is-single {
+height: 300px;
+}
+.pg-mine .mtl__rail.is-single .mtl__axis,
+.pg-mine .mtl__rail.is-single .mtl-today,
+.pg-mine .mtl__rail.is-single .mtl-node {
+top: 78%;
+}
+.pg-mine .mtl__rail.is-single .mtl-card--up {
+bottom: calc(22% + 40px);
+}
+
+.pg-mine .mtl__inner {
+position: relative;
+  height: 100%;
+  min-width: 100%;
+}
+
+/* 轴线：两端淡出，避免生硬的断口 */
+.pg-mine .mtl__axis {
+position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(63, 74, 90, 0) 0,
+    rgba(63, 74, 90, 0.17) 40px,
+    rgba(63, 74, 90, 0.17) calc(100% - 40px),
+    rgba(63, 74, 90, 0) 100%);
+}
+
+/* 「今天」：实心圆 + 下方标签，是整条轴的基准点 */
+.pg-mine .mtl-today {
+position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+}
+/* 今天用「实心点」、项目用「空心环」，两种形状一眼能分开 */
+.pg-mine .mtl-today__dot {
+display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--wl-text);
+  box-shadow:
+    0 0 0 3px var(--wl-card),
+    0 0 0 4.5px rgba(40, 38, 36, 0.22);
+}
+.pg-mine .mtl-today__label {
+position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(40, 38, 36, 0.5);
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* 项目节点 */
+.pg-mine .mtl-node {
+position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+}
+.pg-mine .mtl-node__dot {
+display: block;
+  width: 13px;
+  height: 13px;
+  border: 2.5px solid var(--wl-primary);
+  border-radius: 50%;
+  background: var(--wl-card);
+  transition: var(--wl-motion);
+}
+.pg-mine .mtl-node__mark {
+position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(40, 38, 36, 0.45);
+  font-family: var(--wl-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+.pg-mine .mtl-node--up .mtl-node__mark {
+top: 16px;
+}
+.pg-mine .mtl-node--down .mtl-node__mark {
+bottom: 16px;
+}
+.pg-mine .mtl-node.is-soon .mtl-node__dot {
+border-color: var(--wl-camel);
+}
+.pg-mine .mtl-node.is-late .mtl-node__dot {
+border-color: #a4483c;
+  background: #a4483c;
+}
+
+/* 卡片 */
+.pg-mine .mtl-card {
+position: absolute;
+  width: 268px;
+  padding: 14px 16px 13px;
+  border: 1px solid var(--wl-border);
+  border-radius: 14px;
+  background: var(--wl-card);
+  box-shadow: 0 12px 28px -24px rgba(63, 74, 90, 0.65);
+  transition:
+    transform 0.42s var(--wl-spring),
+    box-shadow 0.3s var(--wl-ease),
+    border-color 0.3s var(--wl-ease);
+}
+.pg-mine .mtl-card--up {
+bottom: calc(50% + 40px);
+}
+.pg-mine .mtl-card--down {
+top: calc(50% + 40px);
+}
+/* 卡片与轴之间的细引线：视觉上把卡片「挂」在节点上 */
+.pg-mine .mtl-card::after {
+content: '';
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: 22px;
+  background: rgba(63, 74, 90, 0.16);
+}
+.pg-mine .mtl-card--up::after {
+bottom: -22px;
+}
+.pg-mine .mtl-card--down::after {
+top: -22px;
+}
+.pg-mine .mtl-card:hover {
+transform: translateY(-3px);
+  border-color: rgba(63, 74, 90, 0.2);
+  box-shadow: 0 20px 38px -26px rgba(63, 74, 90, 0.8);
+}
+.pg-mine .mtl-card.is-late {
+border-color: rgba(164, 72, 60, 0.28);
+}
+.pg-mine .mtl-card.is-soon {
+border-color: rgba(185, 154, 122, 0.42);
+}
+
+.pg-mine .mtl-card__head {
+display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pg-mine .mtl-card__head h3 {
+margin: 0;
+  color: var(--wl-text);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.2px;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pg-mine .mtl-card .pill {
+flex: none;
+  padding: 2px 9px;
+  border-radius: 7px;
+  background: rgba(63, 74, 90, 0.07);
+  color: rgba(40, 38, 36, 0.6);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pg-mine .mtl-card.is-soon .pill {
+background: rgba(185, 154, 122, 0.16);
+  color: var(--wl-camel-deep);
+}
+.pg-mine .mtl-card.is-late .pill {
+background: rgba(164, 72, 60, 0.12);
+  color: #a4483c;
+}
+
+/* 时间进度条：轴上的"已经用掉多少" */
+.pg-mine .mtl-card__track {
+position: relative;
+  height: 4px;
+  margin: 12px 0 0;
+  border-radius: 3px;
+  background: rgba(63, 74, 90, 0.07);
+  overflow: hidden;
+}
+.pg-mine .mtl-card__track i {
+display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--wl-primary);
+}
+.pg-mine .mtl-card__track i.is-unknown {
+width: 0;
+}
+.pg-mine .mtl-card.is-soon .mtl-card__track i {
+background: var(--wl-camel);
+}
+.pg-mine .mtl-card.is-late .mtl-card__track i {
+background: #a4483c;
+}
+
+.pg-mine .mtl-card__dates {
+margin: 9px 0 0;
+  color: rgba(40, 38, 36, 0.42);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+}
+.pg-mine .mtl-card__desc {
+margin: 8px 0 0;
+  color: rgba(40, 38, 36, 0.56);
+  font-size: 12.5px;
+  line-height: 1.65;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pg-mine .mtl-card__foot {
+margin: 9px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid rgba(231, 228, 222, 0.9);
+  color: rgba(40, 38, 36, 0.38);
+  font-size: 11.5px;
+}
+
+/* 项目少到一屏放得下时，箭头与「按住拖动」一起藏起来 —— 摆着不能用的按钮比没有更糟 */
+.pg-mine .mtl.is-static .mtl__nav,
+.pg-mine .mtl.is-static .mtl__hint,
+.pg-mine .mtl.is-static .mtl__drag-tip {
+display: none;
+}
+.pg-mine .mtl__hint {
+margin: 6px 0 0;
+  padding: 0 22px;
+  color: rgba(40, 38, 36, 0.3);
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+.pg-mine .mtl__hint span {
+margin-right: 5px;
+}
+.pg-mine .mtl__empty {
+padding: 46px 22px 54px;
+  text-align: center;
+}
+.pg-mine .mtl__empty p {
+margin: 0;
+  color: rgba(40, 38, 36, 0.42);
+  font-size: 14px;
+}
+.pg-mine .mtl__empty-sub {
+margin-top: 8px !important;
+  color: rgba(40, 38, 36, 0.3) !important;
+  font-size: 12.5px !important;
+}
+
+/* ---- 下半区两列 ---- */
+.pg-mine .mine__grid {
+display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.pg-mine .mine__col {
+display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+.pg-mine .kpi-grid {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pg-mine .mine__grid {
+grid-template-columns: minmax(0, 1fr);
+}
+}
+@media (max-width: 720px) {
+.pg-mine .mine__head {
+flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.pg-mine .mine__greet {
+font-size: 26px;
+}
+.pg-mine .mtl__rail {
+height: 440px;
+}
+.pg-mine .wkbars {
+height: 140px;
+}
+}

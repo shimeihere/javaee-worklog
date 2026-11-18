@@ -6,7 +6,7 @@
 
   外层页面需先设置：
     pageTitle  —— 面包屑第二级 + <title>
-    activeMenu —— 当前高亮：workbench / daily / weekly / summary / board / message
+    activeMenu —— 当前高亮：workbench / mine / daily / weekly / summary / board / message
                   / admin-dept / admin-user / admin-project / admin-audit
   菜单按角色用 c:if 服务端渲染：无权限的菜单不会出现在 HTML 里，而不是用 CSS 藏起来。
 
@@ -41,6 +41,10 @@
     </symbol>
     <symbol id="i-tickets" viewBox="0 0 24 24">
         <path d="M3 7h18v4a2 2 0 0 0 0 4v2H3v-2a2 2 0 0 0 0-4V7Z"/><path d="M9 7v10"/>
+    </symbol>
+    <%-- 我的看板：仪表盘（半圆弧 + 指针），和「数据看板」的柱状图区分开 --%>
+    <symbol id="i-gauge" viewBox="0 0 24 24">
+        <path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4.2-5.4"/><circle cx="12" cy="18" r="1.3"/>
     </symbol>
     <symbol id="i-chart" viewBox="0 0 24 24">
         <path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-4"/><path d="M12 16V8"/><path d="M16 16v-6"/>
@@ -128,6 +132,16 @@
                     <span class="nav-item__bar"></span>
                     <span class="nav-item__icon"><svg class="i"><use href="#i-bell"/></svg></span>
                     <span class="nav-item__label">消息中心</span>
+                </a>
+            </c:if>
+
+            <%-- 我的看板：员工也能看"自己的"项目与日报，和数据看板（组织口径）分开 --%>
+            <c:if test="${me.filler}">
+                <a class="nav-item ${activeMenu == 'mine' ? 'is-active' : ''}"
+                   href="${ctx}/mine" data-tip="我的看板">
+                    <span class="nav-item__bar"></span>
+                    <span class="nav-item__icon"><svg class="i"><use href="#i-gauge"/></svg></span>
+                    <span class="nav-item__label">我的看板</span>
                 </a>
             </c:if>
 

@@ -7,7 +7,6 @@ import com.example.report.dao.MessageDao;
 import com.example.report.dao.ProjectDao;
 import com.example.report.dao.StatsDao;
 import com.example.report.dao.UserDao;
-import com.example.report.dto.CalendarDay;
 import com.example.report.dto.Kpi;
 import com.example.report.dto.ReportRow;
 import com.example.report.dto.UserRow;
@@ -15,6 +14,7 @@ import com.example.report.entity.DailyReport;
 import com.example.report.entity.Project;
 import com.example.report.entity.User;
 import com.example.report.util.DateUtils;
+import com.example.report.util.Rhythm;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
@@ -37,8 +37,6 @@ import java.util.List;
 public class WorkbenchServlet extends BaseServlet {
 
     private static final long serialVersionUID = 1L;
-
-    private static final String[] WEEK_LABELS = {"一", "二", "三", "四", "五", "六", "日"};
 
     private final DailyReportDao reportDao = new DailyReportDao();
     private final StatsDao statsDao = new StatsDao();
@@ -89,18 +87,12 @@ public class WorkbenchServlet extends BaseServlet {
             weekSubmitted = reportDao.countSubmittedInRange(userId,
                     DateUtils.toSqlDate(monday), DateUtils.toSqlDate(today));
             weekRate = DateUtils.rate(weekSubmitted, weekWorkdays);
-            req.setAttribute("weekDays", weekDays(userId, monday, today));
-            // 已过去的工作日数（不含周末、不含未来）—— 本周节奏右上角的分母
-            int passed = 0;
-            for (int i = 0; i < 7; i++) {
-                LocalDate d = monday.plusDays(i);
-                if (!d.isAfter(today) && DateUtils.isWorkday(d)) {
-                    passed++;
-                }
-            }
-            int done = 0;
+            // 本周节奏的七格判定抽在 Rhythm 里：我的看板也要画同一套，口径不能两处各写一份
             List<DailyReport> rows = reportDao.listRange(userId,
                     DateUtils.toSqlDate(monday), DateUtils.toSqlDate(today));
+            req.setAttribute("weekDays", Rhythm.week(rows, monday, today));
+            int passed = Rhythm.passedWorkdays(monday, today);
+            int done = 0;
             for (DailyReport r : rows) {
                 if (r.getStatus() == DailyReport.STATUS_SUBMITTED) {
                     done++;
@@ -172,44 +164,6 @@ public class WorkbenchServlet extends BaseServlet {
         }
 
         forward(req, resp, "workbench/index.jsp");
-    }
-
-    /** 本周 7 天：状态口径与原型一致（已交 / 未交 / 逾期 / 今天 / 休息日 / 未到）。 */
-    private List<CalendarDay> weekDays(long userId, LocalDate monday, LocalDate today) {
-        List<DailyReport> rows = reportDao.listRange(userId,
-                DateUtils.toSqlDate(monday), DateUtils.toSqlDate(monday.plusDays(6)));
-        List<CalendarDay> days = new ArrayList<CalendarDay>();
-        for (int i = 0; i < 7; i++) {
-            LocalDate d = monday.plusDays(i);
-            CalendarDay cell = new CalendarDay();
-            cell.setDay(d.getDayOfMonth());
-            cell.setDateText(d.toString());
-            cell.setLabel(WEEK_LABELS[i]);
-            cell.setToday(d.isEqual(today));
-            cell.setWorkday(DateUtils.isWorkday(d));
-            cell.setFuture(d.isAfter(today));
-
-            DailyReport hit = null;
-            for (DailyReport r : rows) {
-                if (r.getReportDate().toLocalDate().equals(d)) {
-                    hit = r;
-                    break;
-                }
-            }
-            if (hit != null && hit.getStatus() == DailyReport.STATUS_SUBMITTED) {
-                cell.setState("done");
-            } else if (!DateUtils.isWorkday(d)) {
-                cell.setState("rest");
-            } else if (d.isBefore(today)) {
-                cell.setState(hit != null ? "overdue" : "missing");
-            } else if (d.isEqual(today)) {
-                cell.setState("today");
-            } else {
-                cell.setState("future");
-            }
-            days.add(cell);
-        }
-        return days;
     }
 
     /** 在管项目：进行中 + 按剩余天数升序（没设完成日的排最后）。 */

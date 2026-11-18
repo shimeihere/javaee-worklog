@@ -60,6 +60,9 @@ public class AuthFilter implements Filter {
         MODULE_ROLES.put("/weekly", roles(User.ROLE_EMPLOYEE, User.ROLE_DEPT_LEADER));
         MODULE_ROLES.put("/summary", roles(User.ROLE_EXECUTIVE, User.ROLE_DEPT_LEADER));
         MODULE_ROLES.put("/board", roles(User.ROLE_EXECUTIVE, User.ROLE_DEPT_LEADER));
+        // 我的看板只读「自己的」数据，所以对填日报的两类人开放；
+        // 高管看公司、管理员看系统，都不需要这一页
+        MODULE_ROLES.put("/mine", roles(User.ROLE_EMPLOYEE, User.ROLE_DEPT_LEADER));
         MODULE_ROLES.put("/admin", roles(User.ROLE_ADMIN));
     }
 
@@ -160,6 +163,9 @@ public class AuthFilter implements Filter {
         }
         if ("/board".equals(module)) {
             return "数据看板";
+        }
+        if ("/mine".equals(module)) {
+            return "我的看板";
         }
         if ("/admin".equals(module)) {
             return "管理后台";

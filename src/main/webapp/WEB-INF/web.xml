@@ -216,6 +216,16 @@
         <url-pattern>/board</url-pattern>
     </servlet-mapping>
 
+    <!-- 我的看板：不限角色，只读自己的数据；管理员会被重定向回工作台 -->
+    <servlet>
+        <servlet-name>MyBoardServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.MyBoardServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>MyBoardServlet</servlet-name>
+        <url-pattern>/mine</url-pattern>
+    </servlet-mapping>
+
     <!-- ===== 消息 / 个人中心 ===== -->
     <servlet>
         <servlet-name>MessageServlet</servlet-name>

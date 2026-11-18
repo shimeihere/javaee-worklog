@@ -120,6 +120,26 @@ public class ProjectDao extends BaseDao {
         return queryList(BASE_SELECT + "WHERE p.leader_id = ? ORDER BY p.id", this::map, Long.valueOf(leaderId));
     }
 
+    /**
+     * 「我的项目」：我负责的 + 我被拉进 project_member 的。
+     *
+     * 只取进行中的 —— 归档项目在时间线上没有"还剩几天"的意义，
+     * 硬画出来只会把轴拖得很长。排序按计划完成日，没设完成日的排最后。
+     */
+    public List<Project> listMine(long userId) {
+        return queryList(BASE_SELECT
+                + "WHERE p.status = 0 AND (p.leader_id = ? OR EXISTS (SELECT 1 FROM project_member m "
+                + "WHERE m.project_id = p.id AND m.user_id = ?)) "
+                + "ORDER BY p.planned_end_date IS NULL, p.planned_end_date, p.id",
+                this::map, Long.valueOf(userId), Long.valueOf(userId));
+    }
+
+    /** 项目成员姓名，时间轴卡片的悬浮说明用（列表页不展示，避免一屏塞太多字）。 */
+    public List<String> memberNames(long projectId) {
+        return queryList("SELECT u.real_name FROM project_member m JOIN sys_user u ON u.id = m.user_id "
+                + "WHERE m.project_id = ? ORDER BY u.id", rs -> rs.getString(1), Long.valueOf(projectId));
+    }
+
     /** 校验项目是否存在（填报时防越权：不允许挂到别的部门的项目上）。 */
     public boolean existsInScope(long projectId, Long deptId, Long userId) {
         List<Project> list = listSelectable(userId, deptId);

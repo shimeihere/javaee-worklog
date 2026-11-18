@@ -25,7 +25,8 @@
 | 日报日历（`ReportCalendar` 组件） | `/report/calendar` | 自己算月历网格，色块表示 已提交 / 草稿 / 逾期 |
 | `/reports/weekly` 周报填报 | `/weekly/list`、`/weekly/edit`、`/weekly/save` | 一周一份，`start_date` 恒为周一 |
 | `/reports/summary` 汇总中心 | `/summary` | 四维度（人 / 部门 / 项目 / 日）+ 日期区间 + 关键字 + 下钻 + CSV 导出 |
-| `/dashboard` 数据看板 | `/board` | ECharts：趋势折线、部门横向柱、项目环形、工时排行 |
+| `/dashboard` 数据看板 | `/board` | 趋势折线、部门横向柱、项目环形、工时排行（服务端算坐标，内联 SVG） |
+| —— | `/mine` 我的看板 | 员工视角：可拖拽的项目时间线（还剩几天）+ 自己的日报周报 |
 | 消息中心 + 催报 | `/message` | 负责人在工作台「今日未交」弹窗内一键催报，同一天不重复打扰 |
 | 个人中心 | `/profile` | 档案 + 改密码 |
 | 系统设置（用户/部门/项目/审计） | `/admin/users`、`/admin/depts`、`/admin/projects`、`/admin/audit` | 全 CRUD + 操作审计留痕 |
@@ -42,11 +43,15 @@
 | `/report/*`（日报） | ✅ | ✅ | ❌ 403 | ❌ 403 |
 | `/weekly/*`（周报） | ✅ | ✅ | ❌ 403 | ❌ 403 |
 | `/summary`、`/board` | ❌ 403 | ✅（仅本部门） | ✅（全公司） | ❌ 403 |
+| `/mine` 我的看板 | ✅（只看自己） | ✅（只看自己） | ❌ 403 | ❌ 403 |
 | `/admin/*` | ❌ 403 | ❌ 403 | ❌ 403 | ✅ |
 
 - 菜单是**服务端**按角色渲染（`head.jspf` 里的 `c:if`），无权限的菜单不会出现在 HTML 里；
 - 数据范围在服务端从 session 取 `deptId`，URL 上不带部门参数，改地址也拿不到别部门的数据；
-- 管理员**看不到任何业务数据**（防内部泄密），只能做系统维护。
+- 管理员**看不到任何业务数据**（防内部泄密），只能做系统维护；
+- `/board` 与 `/mine` 是两张不同的表：前者看「组织」（全公司 / 本部门的提交率与排行），后者看「自己」
+  （我参与的项目还剩几天、我的日报周报）。员工没有组织级权限，但项目进度本来就该他自己看得见，
+  所以单开一页只读自己的数据，而不是把 `/board` 的权限放给员工。
 
 登录后落地页：员工 → 工作台，负责人 → 汇总中心，高管 → 数据看板，管理员 → 用户管理。
 
@@ -83,16 +88,17 @@ Worklog/
 └─ src/main/
    ├─ java/com/example/report/
    │  ├─ entity/                # User Department Project DailyReport WeeklyReport SysMessage AuditLog
-   │  ├─ dto/                   # ReportRow WeeklyRow SummaryRow UserRow StatItem DeptNode CalendarDay MessageRow AuditRow
+   │  ├─ dto/                   # ReportRow WeeklyRow SummaryRow UserRow StatItem DeptNode CalendarDay
+   │  │                         # MessageRow AuditRow TimelineNode（时间轴节点，坐标在 Servlet 里算）
    │  ├─ dao/                   # BaseDao（ThreadLocal 事务）、UserDao、DepartmentDao、ProjectDao、
    │  │                         # DailyReportDao、WeeklyReportDao、MessageDao、AuditDao、StatsDao（聚合）
    │  ├─ filter/                # EncodingFilter、AuthFilter（角色矩阵）、FormTokenFilter（防重复提交）
-   │  ├─ servlet/               # 26 个 Servlet：Index/Login/Logout/Lifecycle/Workbench
+   │  ├─ servlet/               # 27 个 Servlet：Index/Login/Logout/Lifecycle/Workbench/MyBoard
    │  │                         #   report/{List,Edit,Save,Calendar}
    │  │                         #   weekly/{List,Edit,Save}
    │  │                         #   Summary、SummaryRoster、SummaryDetail、Board、Message、Profile
    │  │                         #   admin/{AdminUser,AdminDept,AdminProject,AdminAudit,AdminMembers}
-   │  └─ util/                  # JDBCUtils、DateUtils、Web、RoleRouter
+   │  └─ util/                  # JDBCUtils、DateUtils、Web、RoleRouter、Rhythm（本周七格）
    ├─ resources/druid.properties
    └─ webapp/
       ├─ login.jsp
@@ -101,10 +107,11 @@ Worklog/
       ├─ fonts/                 # Inter + JetBrains Mono（原型同款）
       ├─ error/404.jsp 500.jsp
       └─ WEB-INF/
-         ├─ web.xml             # 3 个过滤器 + 26 个 Servlet + 错误页 + jsp-config(UTF-8)
+         ├─ web.xml             # 3 个过滤器 + 27 个 Servlet + 错误页 + jsp-config(UTF-8)
          └─ views/
             ├─ common/head.jspf foot.jspf      # 侧边栏 + 顶栏 + 页脚
             ├─ workbench/index.jsp
+            ├─ mine/index.jsp                    # 我的看板（员工视角）
             ├─ report/{list,edit,calendar}.jsp
             ├─ weekly/{list,edit}.jsp
             ├─ summary/index.jsp
@@ -180,7 +187,17 @@ Worklog/
 
 ### 6. 看板聚合为什么在服务端算
 
-`BoardServlet` 把 ECharts 需要的 `name/value` 数组用 fastjson 序列化后直接写进页面（`var trend = [...]`），前端只 `setOption`。少一次 AJAX，演示与截图更稳；聚合 SQL 全部在 `StatsDao`，用 `GROUP BY` + `CASE WHEN` 一次取完，不在 Java 里循环查库。
+`BoardServlet` 把折线的 `points`、面积图的 `path`、柱子的 `x/y/height` 全部算成字符串再输出，页面只有内联 SVG，一个图表库都不引：刷新即出图、不闪白、答辩现场断网也能看。聚合 SQL 全部在 `StatsDao`，用 `GROUP BY` + `CASE WHEN` 一次取完，不在 Java 里循环查库。
+
+### 7. 我的看板的时间轴：为什么坐标也自己算
+
+`/mine` 那条可拖拽的时间轴没有用甘特图库，规则写在 `MyBoardServlet.layout()` 里，三条：
+
+1. **今天固定，未来往右、超期往左** —— 超期项目是真的"已经过去了"，画到右边会误导；
+2. **相邻节点至少隔一个卡片宽**（`NODE_GAP = 268 + 26`）—— 两个项目同期截止时按真实天数算会完全重叠，所以做一次「推挤」：轴因此不是严格等比，但趋势是对的、卡片永远可读；
+3. **跨过今天的那个节点额外让开 92px**（`MIN_FROM_TODAY`）—— 否则最近的节点会贴在「今天」上，节点旁那行日期和"今天"两个字糊成一团。
+
+前端 JS 只做两件事：拖拽改 `scrollLeft`、没得滚时把箭头与提示藏掉。布局一行都不碰，禁用 JS 也看得完整。
 
 ---
 
@@ -277,8 +294,11 @@ D:\Tomcat_9\bin\startup.bat
 | 27 | 项目列表点「3 人」 | 弹窗列出成员，跨部门显示各自部门 | ✅ |
 | 28 | 员工 / 负责人访问 `/admin/members` | 403 | ✅ |
 | 29 | 管理员消息中心 | 3 条系统通知（2 未读），不再空白 | ✅ |
+| 30 | 员工访问 `/mine` | 200，时间轴节点数 = 自己参与的项目数（王帆 4 个） | ✅ |
+| 31 | 高管 / 管理员访问 `/mine` | 403（矩阵只给员工与负责人） | ✅ 403 |
+| 32 | 负责人访问 `/mine` | 200，只含自己参与的项目，看不到全公司排行 | ✅ |
 
-截图在 `screenshots/`，15 张：登录页、高管看板、高管汇总、负责人工作台、消息中心、汇总下钻、员工日报列表/日历/填写/周报、管理员用户/项目/部门/审计、403 拦截页。
+截图在 `screenshots/`：登录页、高管看板、高管汇总、负责人工作台、消息中心、汇总下钻、员工日报列表/日历/填写/周报、管理员用户/项目/部门/审计、403 拦截页；`shots/` 里另有「我的看板」的时间轴整页与特写（`M1`~`M9`）。
 
 ---
 

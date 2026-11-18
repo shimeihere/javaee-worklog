@@ -186,14 +186,20 @@ INSERT INTO project (id, project_name, leader_id, dept_id, description, planned_
     (1, '周览 Worklog 平台建设', 5, 2,  '企业日报周报与项目看板系统，MVP 阶段',        DATE_ADD(CURDATE(), INTERVAL 60 DAY), 0, DATE_SUB(NOW(), INTERVAL 45 DAY)),
     (2, '客户数据中台重构',     2, 2,  '统一客户主数据，替换旧版 ETL 链路',            DATE_ADD(CURDATE(), INTERVAL 30 DAY), 0, DATE_SUB(NOW(), INTERVAL 30 DAY)),
     (3, '品牌视觉升级 2.0',     3, 3,  '品牌色彩、字体与官网视觉体系升级',            DATE_ADD(CURDATE(), INTERVAL 45 DAY), 0, DATE_SUB(NOW(), INTERVAL 20 DAY)),
-    (4, '移动端体验优化',       3, 3,  '移动端首屏性能与交互一致性优化',              DATE_ADD(CURDATE(), INTERVAL 14 DAY), 0, DATE_SUB(NOW(), INTERVAL 12 DAY));
+    (4, '移动端体验优化',       3, 3,  '移动端首屏性能与交互一致性优化',              DATE_ADD(CURDATE(), INTERVAL 14 DAY), 0, DATE_SUB(NOW(), INTERVAL 12 DAY)),
+    -- 5 号项目故意设成「进行中但已超期」：演示「我的看板」时间轴时，
+    -- 它落在「今天」左侧，能直接讲清楚"超期"在轴上的位置
+    (5, '报表查询性能专项',     4, 2,  '日报汇总查询从 8s 优化到 1s 以内，覆盖四维统计口径', DATE_SUB(CURDATE(), INTERVAL 5 DAY), 0, DATE_SUB(NOW(), INTERVAL 25 DAY));
 
 -- 项目成员
+-- 王帆（4）刻意参与 4 个项目：一个超期、三个分别剩 14 / 30 / 60 天，
+-- 这样「我的看板」的时间线有左有右、够长到需要拖动，演示不至于只有一张卡
 INSERT INTO project_member (project_id, user_id) VALUES
-    (1, 5), (1, 4), (1, 61),
-    (2, 2), (2, 5),
+    (1, 5), (1, 4), (1, 61), (1, 2),
+    (2, 2), (2, 5), (2, 4),
     (3, 3), (3, 6), (3, 7),
-    (4, 3), (4, 7);
+    (4, 3), (4, 7), (4, 4),
+    (5, 4), (5, 5), (5, 61);
 
 -- 日报：近 6 天，覆盖「已提交 / 草稿」「有项目 / 无项目」
 INSERT INTO daily_report (user_id, project_id, report_date, content_done, content_plan, hours, status) VALUES
@@ -251,6 +257,11 @@ INSERT INTO weekly_report (user_id, project_id, start_date, end_date, summary, p
           DATE_ADD(DATE_SUB(CURDATE(), INTERVAL (WEEKDAY(CURDATE()) + 7) DAY), INTERVAL 6 DAY),
           '完成客户主数据模型设计与评审，迁移脚本完成 60%。',
           '完成全量迁移演练并输出回滚方案。', 1),
+    -- 部门负责人也要写周报，否则「我的看板」里 90 天周报一栏是 0，演示时不好解释
+    (2, 2, DATE_SUB(CURDATE(), INTERVAL (WEEKDAY(CURDATE()) + 7) DAY),
+          DATE_ADD(DATE_SUB(CURDATE(), INTERVAL (WEEKDAY(CURDATE()) + 7) DAY), INTERVAL 6 DAY),
+          '本周推进客户数据中台主数据评审，协调两部门接口口径对齐；配合平台侧完成项目维度统计联调。',
+          '下周盯迁移演练与性能专项排期，补齐各项目成员分工。', 1),
     (6, 3, DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY),
           DATE_ADD(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 6 DAY),
           '品牌视觉升级完成辅助色延展与图标规范初稿。',
