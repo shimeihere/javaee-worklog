@@ -1,0 +1,5 @@
+<%-- 花名册弹窗：部门 / 项目列表里点人数打开，内容由 /admin/members 返回片段 --%>
+<dialog class="wl-dialog" id="membersDialog" data-url="${ctx}/admin/members" aria-label="成员名单">
+    <div class="wl-dialog__holder" data-slot></div>
+</dialog>
+<script src="${ctx}/js/admin-members.js"></script>

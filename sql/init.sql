@@ -256,13 +256,22 @@ INSERT INTO weekly_report (user_id, project_id, start_date, end_date, summary, p
           '品牌视觉升级完成辅助色延展与图标规范初稿。',
           '输出官网首页高保真稿并组织评审。', 1);
 
--- 站内信
-INSERT INTO sys_message (user_id, title, content, msg_type, is_read) VALUES
-    (7, '今日日报待提交', '你今天的日报还未提交，请于 18:30 前完成填报。', 1, 0),
-    (4, '周报已汇总', '你的本周周报已被部门负责人查看。', 2, 1),
-    (6, '系统升级通知', '系统将于本周日 22:00 - 23:00 进行维护升级。', 2, 0),
-    (2, '本周部门提交情况', '技术中心本周还有 2 人次未提交日报，请及时催报。', 2, 0),
-    (9, '月度经营会材料', '请在周五前提交各部门周报汇总，用于月度经营会。', 2, 0);
+-- 站内信：每个角色都要有，否则某个人的消息中心是空的（管理员尤其明显）
+-- created_at 用相对时间，列表才有"今天 / 昨天"的层次，不会全堆在同一秒
+INSERT INTO sys_message (user_id, title, content, msg_type, is_read, created_at) VALUES
+    (7,  '今日日报待提交',   '你今天的日报还未提交，请于 18:30 前完成填报。',                 1, 0, DATE_SUB(NOW(), INTERVAL 3 HOUR)),
+    (4,  '今日日报待提交',   '今天的日报还是草稿，记得点「提交日报」才算数。',               1, 0, DATE_SUB(NOW(), INTERVAL 4 HOUR)),
+    (4,  '周报已汇总',       '你的本周周报已被部门负责人查看。',                             2, 1, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+    (6,  '系统升级通知',     '系统将于本周日 22:00 - 23:00 进行维护升级。',                 2, 0, DATE_SUB(NOW(), INTERVAL 6 HOUR)),
+    (2,  '本周部门提交情况', '技术中心本周还有 2 人次未提交日报，请及时催报。',             2, 0, DATE_SUB(NOW(), INTERVAL 5 HOUR)),
+    (2,  '周报汇总完成',     '技术中心本周 4 份周报已汇总，可在汇总中心查看。',             2, 1, DATE_SUB(NOW(), INTERVAL 1 DAY)),
+    (9,  '月度经营会材料',   '请在周五前提交各部门周报汇总，用于月度经营会。',             2, 0, DATE_SUB(NOW(), INTERVAL 8 HOUR)),
+    (9,  '本月数据看板已更新', '11 月上半月全公司提交率较上月提升 4 个百分点，可在看板查看。', 2, 1, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+    (61, '本周回归任务',     '本轮回归 42 条用例已完成 38 条，剩余 4 条待复测。',           2, 0, DATE_SUB(NOW(), INTERVAL 5 HOUR)),
+    -- 管理员：系统通知为主，不掺任何人的业务内容
+    (1,  '账号开通申请待处理', '质量保障部提交了 1 个账号开通申请，请到「用户管理」处理。', 2, 0, DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+    (1,  '权限巡检提醒',     '系统将于本周五自动导出权限报表，请提前核对部门与角色。',     2, 0, DATE_SUB(NOW(), INTERVAL 9 HOUR)),
+    (1,  '数据库备份完成',   '每日 02:00 的全量备份已完成，共 8 张表。',                     2, 1, DATE_SUB(NOW(), INTERVAL 16 HOUR));
 
 -- 审计日志（时间用相对值，免得后台日志列表里全是"同一秒"）
 INSERT INTO sys_audit_log (operator_id, operator_name, action, target_type, target_id, detail, created_at) VALUES

@@ -35,7 +35,7 @@
                         <select class="select" name="leaderId">
                             <c:forEach var="u" items="${fillers}">
                                 <option value="${u.id}" ${editProject.leaderId == u.id ? 'selected' : ''}>
-                                    <c:out value="${u.realName}"/>（${u.username}）
+                                    <c:out value="${u.realName}"/>（${u.username}）<c:if test="${u.status != 0}"> · 已停用</c:if>
                                 </option>
                             </c:forEach>
                         </select>
@@ -74,6 +74,7 @@
                                     <input type="checkbox" name="members" value="${u.id}"
                                            ${memberIds.contains(u.id) ? 'checked' : ''}>
                                     <c:out value="${u.realName}"/>
+                                    <c:if test="${u.status != 0}"><span class="tag tag-disabled">已停用</span></c:if>
                                 </label>
                             </c:forEach>
                         </div>
@@ -117,7 +118,7 @@
                     <label class="label">负责人</label>
                     <select class="select" name="leaderId">
                         <c:forEach var="u" items="${fillers}">
-                            <option value="${u.id}"><c:out value="${u.realName}"/>（${u.username}）</option>
+                            <option value="${u.id}"><c:out value="${u.realName}"/>（${u.username}）<c:if test="${u.status != 0}"> · 已停用</c:if></option>
                         </c:forEach>
                     </select>
                 </div>
@@ -146,6 +147,7 @@
                             <label style="display:flex;align-items:center;gap:6px;font-size:13px">
                                 <input type="checkbox" name="members" value="${u.id}">
                                 <c:out value="${u.realName}"/>
+                                <c:if test="${u.status != 0}"><span class="tag tag-disabled">已停用</span></c:if>
                             </label>
                         </c:forEach>
                     </div>
@@ -180,7 +182,10 @@
                 </td>
                 <td><c:out value="${p.leaderName}"/></td>
                 <td class="muted"><c:out value="${p.deptName}"/></td>
-                <td class="num">${p.memberCount} 人</td>
+                <td class="num">
+                    <a class="mbr-link ${p.memberCount == 0 ? 'is-zero' : ''}" role="button" tabindex="0"
+                       data-members data-kind="project" data-id="${p.id}">${p.memberCount} 人</a>
+                </td>
                 <td class="num"><fmt:formatDate value="${p.plannedEndDate}" pattern="yyyy-MM-dd"/></td>
                 <td><span class="tag ${p.status == 0 ? 'tag-submitted' : 'tag-ghost'}">${p.statusLabel}</span></td>
                 <td>
@@ -191,6 +196,8 @@
         </tbody>
     </table>
 </div>
+
+<%@ include file="/WEB-INF/views/admin/_members_dialog.jspf" %>
 
 <%@ include file="/WEB-INF/views/admin/_settings_close.jspf" %>
 

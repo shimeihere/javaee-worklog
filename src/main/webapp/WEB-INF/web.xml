@@ -291,6 +291,16 @@
         <url-pattern>/admin/audit</url-pattern>
     </servlet-mapping>
 
+    <!-- 花名册片段：部门 / 项目 -> 有哪些人（管理员看组织关系，不看日报内容） -->
+    <servlet>
+        <servlet-name>AdminMembersServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.admin.AdminMembersServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdminMembersServlet</servlet-name>
+        <url-pattern>/admin/members</url-pattern>
+    </servlet-mapping>
+
     <!-- ==================================================================
          静态包含片段（.jspf）默认按 ISO-8859-1 解析，中文会变成 mojibake，
          必须用 jsp-property-group 显式声明 UTF-8，否则侧边栏 / 页脚全乱码。

@@ -87,11 +87,11 @@ Worklog/
    │  ├─ dao/                   # BaseDao（ThreadLocal 事务）、UserDao、DepartmentDao、ProjectDao、
    │  │                         # DailyReportDao、WeeklyReportDao、MessageDao、AuditDao、StatsDao（聚合）
    │  ├─ filter/                # EncodingFilter、AuthFilter（角色矩阵）、FormTokenFilter（防重复提交）
-   │  ├─ servlet/               # 20 个 Servlet：Index/Login/Logout/Lifecycle/Workbench
+   │  ├─ servlet/               # 26 个 Servlet：Index/Login/Logout/Lifecycle/Workbench
    │  │                         #   report/{List,Edit,Save,Calendar}
    │  │                         #   weekly/{List,Edit,Save}
-   │  │                         #   Summary、Board、Message、Profile
-   │  │                         #   admin/{AdminUser,AdminDept,AdminProject,AdminAudit}
+   │  │                         #   Summary、SummaryRoster、SummaryDetail、Board、Message、Profile
+   │  │                         #   admin/{AdminUser,AdminDept,AdminProject,AdminAudit,AdminMembers}
    │  └─ util/                  # JDBCUtils、DateUtils、Web、RoleRouter
    ├─ resources/druid.properties
    └─ webapp/
@@ -101,7 +101,7 @@ Worklog/
       ├─ fonts/                 # Inter + JetBrains Mono（原型同款）
       ├─ error/404.jsp 500.jsp
       └─ WEB-INF/
-         ├─ web.xml             # 3 个过滤器 + 20 个 Servlet + 错误页 + jsp-config(UTF-8)
+         ├─ web.xml             # 3 个过滤器 + 26 个 Servlet + 错误页 + jsp-config(UTF-8)
          └─ views/
             ├─ common/head.jspf foot.jspf      # 侧边栏 + 顶栏 + 页脚
             ├─ workbench/index.jsp
@@ -153,6 +153,18 @@ Worklog/
 | URL 层 | `AuthFilter` 按「模块 → 允许角色」矩阵，越权直接 403（中文提示自己写 HTML，不用 Tomcat 错误页，避免乱码） |
 | 数据层 | 一律用 session 里的 `userId` / `deptId`，绝不从请求参数取；`/report/edit?id=xx` 校验 `user_id` |
 | 写操作层 | `WHERE user_id=? AND status=0`，别人的 / 已提交的行天然命中 0 行 |
+
+**管理员能看到什么、看不到什么**（面试和答辩都会被追问这一条）：
+
+| | 组织关系 | 工作内容 |
+|---|---|---|
+| 部门管理 | ✅ 点「N 人」看花名册（`/admin/members?kind=dept`） | ❌ 打不开任何人的日报 |
+| 项目管理 | ✅ 点「N 人」看成员，跨部门显示所属部门 | ❌ 同上 |
+| 汇总中心 / 看板 | ❌ 整个模块对 ADMIN 是 403 | ❌ |
+
+「谁属于哪个部门、哪个项目」是系统维护必需的信息，属于组织关系；
+「这个人写了什么日报」是业务内容，管理员一概不碰 —— 防的是内部泄密。
+花名册弹窗里的人名是纯文本、不可点，不是没做完，是刻意断掉这条跳转。
 
 ### 4. 统计口径（工作台、日历、汇总、看板四处的数字必须一致）
 
@@ -261,6 +273,10 @@ D:\Tomcat_9\bin\startup.bat
 | 23 | 批量导入账号后看审计 | 动作显示「批量导入 / 用户」 | ✅ 无英文枚举 |
 | 24 | 审计明细 | 只写「重置了谁的密码」，无明文 | ✅ |
 | 25 | 汇总按人 vs 看板人数 | 都是 8 人（禁用账号不参与） | ✅ 修复前 9 vs 8 |
+| 26 | 部门列表点「3 人」 | 弹窗列出本部门成员，停用账号带「已禁用」标记 | ✅ |
+| 27 | 项目列表点「3 人」 | 弹窗列出成员，跨部门显示各自部门 | ✅ |
+| 28 | 员工 / 负责人访问 `/admin/members` | 403 | ✅ |
+| 29 | 管理员消息中心 | 3 条系统通知（2 未读），不再空白 | ✅ |
 
 截图在 `screenshots/`，15 张：登录页、高管看板、高管汇总、负责人工作台、消息中心、汇总下钻、员工日报列表/日历/填写/周报、管理员用户/项目/部门/审计、403 拦截页。
 

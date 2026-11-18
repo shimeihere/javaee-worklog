@@ -116,7 +116,11 @@
                         <span class="cell-main"><c:out value="${n.name}"/></span>
                     </div>
                 </td>
-                <td class="num">${n.userCount} 人</td>
+                <td class="num">
+                    <%-- 人数可点：管理员能看这个部门有哪些人，但看不到他们写了什么日报 --%>
+                    <a class="mbr-link ${n.userCount == 0 ? 'is-zero' : ''}" role="button" tabindex="0"
+                       data-members data-kind="dept" data-id="${n.id}">${n.userCount} 人</a>
+                </td>
                 <td class="num">${n.sortOrder}</td>
                 <td>
                     <a class="btn btn-ghost btn-sm" href="${ctx}/admin/depts?editId=${n.id}">编辑</a>
@@ -133,6 +137,8 @@
         </tbody>
     </table>
 </div>
+
+<%@ include file="/WEB-INF/views/admin/_members_dialog.jspf" %>
 
 <%@ include file="/WEB-INF/views/admin/_settings_close.jspf" %>
 
