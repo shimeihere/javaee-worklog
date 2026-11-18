@@ -3057,385 +3057,6 @@ display: flex;
   max-width: 1240px;
   margin: 0 auto;
 }
-.pg-mine .mine__head {
-display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 4px 2px 0;
-}
-.pg-mine .mine__date {
-margin: 0 0 14px;
-  color: rgba(40, 38, 36, 0.42);
-  font-size: 13px;
-  letter-spacing: 0.4px;
-}
-.pg-mine .mine__greet {
-margin: 0;
-  color: var(--wl-text);
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  line-height: 1.2;
-}
-.pg-mine .mine__sub {
-margin: 12px 0 0;
-  color: rgba(40, 38, 36, 0.5);
-  font-size: 14px;
-}
-.pg-mine .mine__cta {
-height: 44px;
-  padding: 0 22px;
-  border: none;
-  border-radius: 10px;
-  background: var(--wl-primary);
-  color: #fff;
-  font-size: 14px;
-  letter-spacing: 0.5px;
-  transition: var(--wl-motion);
-}
-.pg-mine .mine__cta:hover, .pg-mine .mine__cta:focus {
-background: #4a566a;
-  color: #fff;
-  transform: translateY(-1px);
-}
-
-/* ---- 四个数 ---- */
-.pg-mine .kpi-grid {
-display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-.pg-mine .kpi {
-padding: 20px 22px 18px;
-  border: 1px solid var(--wl-border);
-  border-radius: var(--wl-radius-card);
-  background: var(--wl-card);
-  box-shadow: var(--wl-shadow-card);
-  transition: var(--wl-motion);
-}
-.pg-mine .kpi:hover {
-transform: translateY(-3px);
-  box-shadow: 0 10px 30px rgba(40, 38, 36, 0.06);
-}
-.pg-mine .kpi__label {
-margin: 0;
-  color: rgba(40, 38, 36, 0.5);
-  font-size: 14px;
-}
-.pg-mine .kpi__value {
-display: flex;
-  align-items: baseline;
-  gap: 4px;
-  margin: 10px 0 0;
-  color: var(--wl-text);
-  font-family: var(--wl-mono);
-  font-size: 34px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: 0.5px;
-}
-.pg-mine .kpi__unit {
-color: rgba(40, 38, 36, 0.45);
-  font-family: var(--wl-font);
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-.pg-mine .kpi__hint {
-margin: 10px 0 0;
-  color: rgba(40, 38, 36, 0.38);
-  font-size: 12.5px;
-}
-.pg-mine .kpi.is-warm .kpi__value {
-color: var(--wl-camel-deep);
-}
-
-/* ---- 卡片头（本页自己的一套，不复用工作台的 scoped 规则） ---- */
-.pg-mine .card__head {
-display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 4px;
-  padding-bottom: 12px;
-}
-.pg-mine .card__head h2 {
-margin: 0;
-  color: var(--wl-text);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-}
-.pg-mine .card__head p {
-margin: 6px 0 0;
-  color: rgba(40, 38, 36, 0.4);
-  font-size: 12.5px;
-}
-.pg-mine .card__empty {
-margin: 20px 0 8px;
-  color: rgba(40, 38, 36, 0.35);
-  font-size: 13px;
-  text-align: center;
-}
-.pg-mine .card__more {
-display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  flex: none;
-  color: rgba(40, 38, 36, 0.42);
-  font-size: 12.5px;
-  text-decoration: none;
-  transition: color 0.25s var(--wl-ease);
-}
-.pg-mine .card__more .i {
-font-size: 13px;
-}
-.pg-mine .card__more:hover {
-color: var(--wl-primary);
-}
-.pg-mine .mine__rate {
-flex: none;
-  color: rgba(40, 38, 36, 0.4);
-  font-size: 13px;
-}
-.pg-mine .mine__rate b {
-color: var(--wl-primary);
-  font-family: var(--wl-mono);
-  font-size: 20px;
-  font-weight: 600;
-}
-
-/* ---- 本周节奏（与工作台同一套圆点语义） ---- */
-.pg-mine .rhythm {
-display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  padding: 14px 0 4px;
-}
-.pg-mine .rhythm__day {
-display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 22px;
-  padding: 6px 0;
-  border: none;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  text-decoration: none;
-  transition: var(--wl-motion);
-}
-.pg-mine .rhythm__label {
-color: rgba(40, 38, 36, 0.42);
-  font-size: 14px;
-  letter-spacing: 0.5px;
-}
-.pg-mine .rhythm__dot {
-width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #efece7;
-  transition: var(--wl-motion);
-}
-.pg-mine .rhythm__day.is-done .rhythm__dot {
-background: var(--wl-primary);
-}
-.pg-mine .rhythm__day.is-missing .rhythm__dot {
-background: #ddd8d0;
-}
-.pg-mine .rhythm__day.is-overdue .rhythm__dot {
-background: var(--wl-camel);
-}
-.pg-mine .rhythm__day.is-today .rhythm__label {
-color: var(--wl-text);
-  font-weight: 700;
-}
-.pg-mine .rhythm__day.is-today .rhythm__dot {
-background: var(--wl-primary);
-  box-shadow:
-    0 0 0 3px var(--wl-card),
-    0 0 0 4px rgba(63, 74, 90, 0.18);
-}
-.pg-mine .rhythm__day.is-today.is-missing .rhythm__dot,
-.pg-mine .rhythm__day.is-today.is-future .rhythm__dot {
-background: #ddd8d0;
-}
-.pg-mine .rhythm__day:hover {
-transform: translateY(-2px);
-}
-.pg-mine .rhythm__day:hover .rhythm__dot {
-transform: scale(1.18);
-}
-
-/* ---- 近 8 周柱状 ---- */
-.pg-mine .wkbars {
-display: flex;
-  align-items: stretch;
-  gap: 10px;
-  height: 168px;
-  padding: 10px 0 0;
-}
-.pg-mine .wkbars__item {
-display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  height: 100%;
-}
-.pg-mine .wkbars__rate {
-color: rgba(40, 38, 36, 0.38);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.2px;
-}
-.pg-mine .wkbars__track {
-display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  flex: 1;
-  width: 100%;
-  padding: 0 6px;
-  border-radius: 8px;
-  background: rgba(63, 74, 90, 0.035);
-  transition: background 0.3s var(--wl-ease);
-}
-.pg-mine .wkbars__track i {
-display: block;
-  width: 100%;
-  max-width: 34px;
-  border-radius: 5px 5px 3px 3px;
-  background: rgba(63, 74, 90, 0.3);
-  transition: height 0.55s var(--wl-spring), background 0.3s var(--wl-ease);
-}
-.pg-mine .wkbars__track i.is-full {
-background: var(--wl-primary);
-}
-.pg-mine .wkbars__item.is-current .wkbars__track {
-background: rgba(122, 106, 147, 0.09);
-}
-.pg-mine .wkbars__item.is-current .wkbars__track i {
-background: var(--wl-violet);
-}
-.pg-mine .wkbars__item:hover .wkbars__track {
-background: rgba(63, 74, 90, 0.07);
-}
-.pg-mine .wkbars__label {
-color: rgba(40, 38, 36, 0.4);
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---- 我的周报 ---- */
-.pg-mine .wk {
-margin: 0;
-  padding: 4px 0 0;
-  list-style: none;
-}
-.pg-mine .wk__item {
-display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 2px;
-  border-bottom: 1px solid rgba(231, 228, 222, 0.9);
-}
-.pg-mine .wk__item:last-child {
-border-bottom: none;
-  padding-bottom: 2px;
-}
-.pg-mine .wk__bar {
-flex: none;
-  width: 3px;
-  align-self: stretch;
-  min-height: 34px;
-  border-radius: 3px;
-  background: rgba(122, 106, 147, 0.55);
-}
-.pg-mine .wk__bar.is-done {
-background: var(--wl-primary);
-}
-.pg-mine .wk__body {
-flex: 1;
-  min-width: 0;
-}
-.pg-mine .wk__body b {
-color: var(--wl-text);
-  font-size: 13.5px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.pg-mine .wk__body p {
-margin: 5px 0 0;
-  color: rgba(40, 38, 36, 0.48);
-  font-size: 13px;
-  line-height: 1.7;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-/* ---- 最近日报（竖排时间线） ---- */
-.pg-mine .tl {
-position: relative;
-  margin: 0;
-  padding: 16px 0 0;
-  list-style: none;
-}
-.pg-mine .tl::before {
-content: '';
-  position: absolute;
-  left: 4.5px;
-  top: 24px;
-  bottom: 12px;
-  width: 1px;
-  background: rgba(63, 74, 90, 0.12);
-}
-.pg-mine .tl__item {
-position: relative;
-  padding: 0 0 20px 26px;
-  transition: transform 0.42s var(--wl-spring);
-}
-.pg-mine .tl__item:last-child {
-padding-bottom: 2px;
-}
-.pg-mine .tl__item:hover {
-transform: translateX(3px);
-}
-.pg-mine .tl__dot {
-position: absolute;
-  left: 0;
-  top: 4px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--wl-primary);
-  box-shadow: 0 0 0 2.5px var(--wl-card);
-}
-.pg-mine .tl__dot.is-draft {
-background: var(--wl-violet);
-}
-.pg-mine .tl__body {
-display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-.pg-mine .tl__body b {
-color: var(--wl-text);
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.55;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.pg-mine .tl__body small {
-color: rgba(40, 38, 36, 0.38);
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-}
 
 /* =====================================================================
    项目时间线（本页的核心）
@@ -3801,39 +3422,256 @@ margin-top: 8px !important;
 }
 
 /* ---- 下半区两列 ---- */
-.pg-mine .mine__grid {
-display: grid;
-  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-.pg-mine .mine__col {
+
+
+
+/* =====================================================================
+   我的看板 · 页头 与 日报周报
+   ---------------------------------------------------------------------
+   这一页只留两块：时间线 + 日报周报。页头压成一行，不占版面。
+   日报周报用原生 <details> 就地展开 —— 不弹窗、不跳页、不发请求。
+   ===================================================================== */
+.pg-mine .mine__bar {
 display: flex;
-  flex-direction: column;
-  gap: 16px;
+  align-items: baseline;
+  gap: 14px;
+  padding: 2px 2px 0;
+}
+.pg-mine .mine__bar h1 {
+margin: 0;
+  color: var(--wl-text);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+.pg-mine .mine__bar-date {
+color: rgba(40, 38, 36, 0.4);
+  font-size: 13px;
+  letter-spacing: 0.3px;
+}
+.pg-mine .mine__bar-cta {
+display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  margin-left: auto;
+  color: rgba(40, 38, 36, 0.52);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.25s var(--wl-ease);
+}
+.pg-mine .mine__bar-cta .i {
+font-size: 13px;
+}
+.pg-mine .mine__bar-cta:hover {
+color: var(--wl-primary);
 }
 
-@media (max-width: 1100px) {
-.pg-mine .kpi-grid {
-grid-template-columns: repeat(2, minmax(0, 1fr));
+/* ---- 日报周报卡 ---- */
+.pg-mine .rp {
+padding: 4px 22px 10px;
 }
-.pg-mine .mine__grid {
-grid-template-columns: minmax(0, 1fr);
-}
-}
-@media (max-width: 720px) {
-.pg-mine .mine__head {
-flex-direction: column;
-  align-items: flex-start;
+.pg-mine .rp__head {
+display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
+  padding: 8px 0 6px;
+  border-bottom: 1px solid rgba(231, 228, 222, 0.9);
 }
-.pg-mine .mine__greet {
-font-size: 26px;
+.pg-mine .rp__tabs {
+display: flex;
+  gap: 2px;
 }
-.pg-mine .mtl__rail {
-height: 440px;
+.pg-mine .rp__tab {
+padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: rgba(40, 38, 36, 0.45);
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: color 0.25s var(--wl-ease), background 0.25s var(--wl-ease);
 }
-.pg-mine .wkbars {
-height: 140px;
+.pg-mine .rp__tab em {
+margin-left: 5px;
+  color: rgba(40, 38, 36, 0.3);
+  font-style: normal;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pg-mine .rp__tab:hover {
+color: var(--wl-text);
+}
+.pg-mine .rp__tab.is-on {
+background: rgba(63, 74, 90, 0.06);
+  color: var(--wl-text);
+  font-weight: 600;
+}
+.pg-mine .rp__tab.is-on em {
+color: rgba(40, 38, 36, 0.42);
+}
+.pg-mine .rp__hint {
+margin: 0;
+  flex: none;
+  color: rgba(40, 38, 36, 0.3);
+  font-size: 12px;
+}
+.pg-mine .rp__panel[hidden] {
+display: none;
+}
+.pg-mine .rp__empty {
+margin: 26px 0;
+  color: rgba(40, 38, 36, 0.35);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---- 一行一期 ---- */
+.pg-mine .rp__item {
+border-bottom: 1px solid rgba(231, 228, 222, 0.72);
+}
+.pg-mine .rp__item:last-child {
+border-bottom: none;
+}
+.pg-mine .rp__row {
+display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 4px 13px 2px;
+  list-style: none;
+  cursor: pointer;
+}
+.pg-mine .rp__row::-webkit-details-marker {
+display: none;
+}
+.pg-mine .rp__row:hover .rp__title {
+color: var(--wl-primary);
+}
+.pg-mine .rp__date {
+display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  /* 定宽而不是 min-width：flex 项的默认 shrink 会把「周三」挤成竖排 */
+  width: 126px;
+  white-space: nowrap;
+  color: rgba(40, 38, 36, 0.6);
+  font-family: var(--wl-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+}
+.pg-mine .rp__date > * {
+flex: none;
+}
+.pg-mine .rp__date em {
+color: rgba(40, 38, 36, 0.34);
+  font-family: var(--wl-font);
+  font-style: normal;
+  font-size: 11.5px;
+}
+.pg-mine .rp__dot {
+flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wl-primary);
+}
+.pg-mine .rp__dot.is-draft {
+background: var(--wl-violet);
+}
+.pg-mine .rp__main {
+display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.pg-mine .rp__title {
+color: var(--wl-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color 0.25s var(--wl-ease);
+}
+.pg-mine .rp__meta {
+color: rgba(40, 38, 36, 0.36);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.pg-mine .rp__chev {
+flex: none;
+  color: rgba(40, 38, 36, 0.24);
+  font-size: 13px;
+  transition: transform 0.3s var(--wl-ease), color 0.25s var(--wl-ease);
+}
+.pg-mine .rp__row:hover .rp__chev {
+color: rgba(40, 38, 36, 0.5);
+}
+.pg-mine .rp__item[open] .rp__chev {
+transform: rotate(180deg);
+}
+
+/* ---- 展开的正文：左侧与标题对齐，不再缩进一层套一层 ---- */
+.pg-mine .rp__body {
+padding: 2px 8px 20px calc(126px + 16px);
+  animation: rp-open 0.26s var(--wl-ease);
+}
+.pg-mine .rp__field + .rp__field {
+margin-top: 14px;
+}
+.pg-mine .rp__field h4 {
+margin: 0 0 5px;
+  color: rgba(40, 38, 36, 0.36);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+}
+.pg-mine .rp__field p {
+margin: 0;
+  color: rgba(40, 38, 36, 0.68);
+  font-size: 13px;
+  line-height: 1.9;
+  white-space: pre-line;
+}
+.pg-mine .rp__foot {
+margin: 14px 0 0;
+  color: rgba(40, 38, 36, 0.3);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes rp-open {
+from {
+opacity: 0;
+    transform: translateY(-4px);
+}
+to {
+opacity: 1;
+    transform: none;
+}
+}
+
+@media (max-width: 720px) {
+.pg-mine .mine__bar {
+flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.pg-mine .mine__bar h1 {
+font-size: 18px;
+}
+.pg-mine .rp {
+padding: 4px 16px 8px;
+}
+.pg-mine .rp__date {
+width: auto;
+}
+.pg-mine .rp__body {
+padding-left: 2px;
 }
 }

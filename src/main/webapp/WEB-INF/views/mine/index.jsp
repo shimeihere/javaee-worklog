@@ -9,30 +9,16 @@
 <div class="pg-mine">
 <div class="mine">
 
-    <%-- ================= 问候区 ================= --%>
-    <header class="mine__head">
-        <div>
-            <p class="mine__date"><c:out value="${dateText}"/></p>
-            <h1 class="mine__greet"><c:out value="${greeting}"/>，<c:out value="${me.realName}"/></h1>
-            <p class="mine__sub"><c:out value="${heroSub}"/></p>
-        </div>
-        <a class="el-button el-button--primary mine__cta" href="${ctx}/report/edit?date=${todayDate}">
-            写今天的日报
+    <%-- ================= 一行页头：不占版面，只交代今天是什么日子 ================= --%>
+    <header class="mine__bar">
+        <h1>我的看板</h1>
+        <span class="mine__bar-date"><c:out value="${dateText}"/></span>
+        <a class="mine__bar-cta" href="${ctx}/report/edit?date=${todayDate}">
+            写今天的日报<svg class="i" aria-hidden="true"><use href="#i-right"/></svg>
         </a>
     </header>
 
-    <%-- ================= 四个数：项目 / 截止 / 日报 / 周报 ================= --%>
-    <section class="kpi-grid">
-        <c:forEach var="k" items="${kpis}">
-            <article class="kpi ${not empty k.tone ? 'is-'.concat(k.tone) : ''}">
-                <p class="kpi__label"><c:out value="${k.label}"/></p>
-                <p class="kpi__value"><c:out value="${k.value}"/><span class="kpi__unit"><c:out value="${k.unit}"/></span></p>
-                <p class="kpi__hint"><c:out value="${k.hint}"/></p>
-            </article>
-        </c:forEach>
-    </section>
-
-    <%-- ================= 项目时间线：横向可拖拽 ================= --%>
+    <%-- ================= 模块一：项目时间线（横向可拖拽） ================= --%>
     <section class="card mtl">
         <header class="mtl__head">
             <div>
@@ -145,118 +131,107 @@
         </c:choose>
     </section>
 
-    <%-- ================= 下半区：日报 / 周报 ================= --%>
-    <div class="mine__grid">
+    <%-- ================= 模块二：我的日报 / 周报（就地展开，不跳页不弹窗） ================= --%>
+    <section class="card rp">
+        <header class="rp__head">
+            <div class="rp__tabs" role="tablist" aria-label="切换日报与周报">
+                <button type="button" class="rp__tab is-on" role="tab" aria-selected="true"
+                        data-rp-tab="daily">
+                    我的日报<em>${fn:length(reports)}</em>
+                </button>
+                <button type="button" class="rp__tab" role="tab" aria-selected="false"
+                        data-rp-tab="weekly">
+                    我的周报<em>${fn:length(weeklies)}</em>
+                </button>
+            </div>
+            <p class="rp__hint">点一行展开正文</p>
+        </header>
 
-        <div class="mine__col">
-            <%-- 本周节奏 --%>
-            <article class="card">
-                <header class="card__head">
-                    <div>
-                        <h2>本周节奏</h2>
-                        <p><c:out value="${weekSummary}"/></p>
-                    </div>
-                    <span class="mine__rate"><b>${weekRate}</b>%</span>
-                </header>
-
-                <div class="rhythm">
-                    <c:forEach var="d" items="${weekDays}">
-                        <a class="rhythm__day is-${d.state} ${d.today ? 'is-today' : ''}"
-                           href="${ctx}/report/edit?date=${d.dateText}"
-                           title="${d.dateText} · ${d.state}">
-                            <span class="rhythm__label">${d.label}</span>
-                            <i class="rhythm__dot"></i>
-                        </a>
-                    </c:forEach>
-                </div>
-            </article>
-
-            <%-- 近 8 周提交柱 --%>
-            <article class="card">
-                <header class="card__head">
-                    <div>
-                        <h2>近 8 周日报</h2>
-                        <p>柱高 = 已提交工作日 / 应提交工作日</p>
-                    </div>
-                </header>
-
-                <div class="wkbars">
-                    <c:forEach var="b" items="${weekBars}">
-                        <div class="wkbars__item ${b.current ? 'is-current' : ''}" title="${b.label} 那周 · 交 ${b.submitted}/${b.workdays} 天">
-                            <span class="wkbars__rate">${b.rate}%</span>
-                            <div class="wkbars__track">
-                                <i class="${b.full ? 'is-full' : ''}" style="height:${b.height}%"></i>
-                            </div>
-                            <span class="wkbars__label">${b.label}</span>
-                        </div>
-                    </c:forEach>
-                </div>
-            </article>
-        </div>
-
-        <div class="mine__col">
-            <%-- 我的周报 --%>
-            <article class="card">
-                <header class="card__head">
-                    <div>
-                        <h2>我的周报</h2>
-                        <p>最近 ${fn:length(recentWeeklies)} 期</p>
-                    </div>
-                    <a class="card__more" href="${ctx}/weekly/list">全部 <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
-                </header>
-
-                <c:choose>
-                    <c:when test="${empty recentWeeklies}">
-                        <p class="card__empty">还没有写过周报</p>
-                    </c:when>
-                    <c:otherwise>
-                        <ul class="wk">
-                            <c:forEach var="w" items="${recentWeeklies}">
-                                <li class="wk__item">
-                                    <span class="wk__bar ${w.submitted ? 'is-done' : 'is-draft'}"></span>
-                                    <div class="wk__body">
-                                        <b><c:out value="${w.rangeLabel}"/></b>
-                                        <p><c:out value="${empty w.summaryBrief ? '（正文还没写）' : w.summaryBrief}"/></p>
-                                    </div>
-                                    <span class="tag ${w.submitted ? 'tag-submitted' : 'tag-draft'}">${w.statusLabel}</span>
-                                </li>
-                            </c:forEach>
-                        </ul>
-                    </c:otherwise>
-                </c:choose>
-            </article>
-
-            <%-- 最近日报 --%>
-            <article class="card">
-                <header class="card__head">
-                    <div>
-                        <h2>最近日报</h2>
-                        <p>最近 ${fn:length(recentReports)} 篇</p>
-                    </div>
-                    <a class="card__more" href="${ctx}/report/list">全部 <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
-                </header>
-
-                <c:choose>
-                    <c:when test="${empty recentReports}">
-                        <p class="card__empty">还没有写过日报</p>
-                    </c:when>
-                    <c:otherwise>
-                        <ol class="tl">
-                            <c:forEach var="r" items="${recentReports}">
-                                <li class="tl__item">
-                                    <span class="tl__dot ${r.submitted ? '' : 'is-draft'}"></span>
-                                    <span class="tl__body">
-                                        <b><c:out value="${r.doneBrief}"/></b>
-                                        <small><c:out value="${r.metaText}"/></small>
+        <%-- 日报 --%>
+        <div class="rp__panel" data-rp-panel="daily" role="tabpanel">
+            <c:choose>
+                <c:when test="${empty reports}">
+                    <p class="rp__empty">还没有写过日报。点右上角「写今天的日报」开始。</p>
+                </c:when>
+                <c:otherwise>
+                    <c:forEach var="r" items="${reports}">
+                        <details class="rp__item">
+                            <summary class="rp__row">
+                                <span class="rp__date">
+                                    <span class="rp__dot ${r.submitted ? '' : 'is-draft'}"></span>
+                                    <c:out value="${r.dateText}"/>
+                                    <em><c:out value="${r.weekday}"/></em>
+                                </span>
+                                <span class="rp__main">
+                                    <b class="rp__title"><c:out value="${r.doneBrief}"/></b>
+                                    <span class="rp__meta">
+                                        <c:out value="${r.statusLabel}"/>
+                                        · ${r.hoursText}h<c:if test="${not empty r.projectName}"> · <c:out value="${r.projectName}"/></c:if>
                                     </span>
-                                </li>
-                            </c:forEach>
-                        </ol>
-                    </c:otherwise>
-                </c:choose>
-            </article>
+                                </span>
+                                <svg class="i rp__chev" aria-hidden="true"><use href="#i-down"/></svg>
+                            </summary>
+                            <div class="rp__body">
+                                <div class="rp__field">
+                                    <h4>今日完成</h4>
+                                    <p><c:out value="${empty r.contentDone ? '（没写）' : r.contentDone}"/></p>
+                                </div>
+                                <div class="rp__field">
+                                    <h4>明日计划</h4>
+                                    <p><c:out value="${empty r.contentPlan ? '（没写）' : r.contentPlan}"/></p>
+                                </div>
+                                <p class="rp__foot">
+                                    <c:out value="${r.dateLabel}"/>
+                                    <c:if test="${not empty r.projectName}"> · <c:out value="${r.projectName}"/></c:if>
+                                    · ${r.hoursText} 小时
+                                </p>
+                            </div>
+                        </details>
+                    </c:forEach>
+                </c:otherwise>
+            </c:choose>
         </div>
-    </div>
+
+        <%-- 周报 --%>
+        <div class="rp__panel" data-rp-panel="weekly" role="tabpanel" hidden>
+            <c:choose>
+                <c:when test="${empty weeklies}">
+                    <p class="rp__empty">还没有写过周报。周报每周一开放填写。</p>
+                </c:when>
+                <c:otherwise>
+                    <c:forEach var="w" items="${weeklies}">
+                        <details class="rp__item">
+                            <summary class="rp__row">
+                                <span class="rp__date">
+                                    <span class="rp__dot ${w.submitted ? '' : 'is-draft'}"></span>
+                                    <%-- 日期列只放周一那天，完整区间挪到下方 meta，免得把列撑爆 --%>
+                                    ${fn:substring(w.startDate, 5, 10)}<em>起</em>
+                                </span>
+                                <span class="rp__main">
+                                    <b class="rp__title"><c:out value="${empty w.summaryBrief ? '（正文还没写）' : w.summaryBrief}"/></b>
+                                    <span class="rp__meta">
+                                        <c:out value="${w.rangeLabel}"/>
+                                        · <c:out value="${w.statusLabel}"/><c:if test="${not empty w.projectName}"> · <c:out value="${w.projectName}"/></c:if>
+                                    </span>
+                                </span>
+                                <svg class="i rp__chev" aria-hidden="true"><use href="#i-down"/></svg>
+                            </summary>
+                            <div class="rp__body">
+                                <div class="rp__field">
+                                    <h4>本周完成</h4>
+                                    <p><c:out value="${empty w.summary ? '（没写）' : w.summary}"/></p>
+                                </div>
+                                <div class="rp__field">
+                                    <h4>下周计划</h4>
+                                    <p><c:out value="${empty w.plan ? '（没写）' : w.plan}"/></p>
+                                </div>
+                            </div>
+                        </details>
+                    </c:forEach>
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </section>
 
 </div>
 </div>
@@ -359,6 +334,25 @@
                 rail.scrollLeft = tx - 200;
             }
         }
+    })();
+
+    /* 日报 / 周报切换：只隐藏另一块面板，不发起任何请求 */
+    (function () {
+        var tabs = document.querySelectorAll('[data-rp-tab]');
+        var panels = document.querySelectorAll('[data-rp-panel]');
+        Array.prototype.forEach.call(tabs, function (tab) {
+            tab.addEventListener('click', function () {
+                var key = tab.getAttribute('data-rp-tab');
+                Array.prototype.forEach.call(tabs, function (t) {
+                    var on = t === tab;
+                    t.classList.toggle('is-on', on);
+                    t.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                Array.prototype.forEach.call(panels, function (p) {
+                    p.hidden = p.getAttribute('data-rp-panel') !== key;
+                });
+            });
+        });
     })();
 </script>
 
