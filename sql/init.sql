@@ -260,16 +260,16 @@ INSERT INTO weekly_report (user_id, project_id, start_date, end_date, summary, p
 -- created_at 用相对时间，列表才有"今天 / 昨天"的层次，不会全堆在同一秒
 INSERT INTO sys_message (user_id, title, content, msg_type, is_read, created_at) VALUES
     (7,  '今日日报待提交',   '你今天的日报还未提交，请于 18:30 前完成填报。',                 1, 0, DATE_SUB(NOW(), INTERVAL 3 HOUR)),
-    (4,  '今日日报待提交',   '今天的日报还是草稿，记得点「提交日报」才算数。',               1, 0, DATE_SUB(NOW(), INTERVAL 4 HOUR)),
+    (5,  '周报模板已更新',   '周报模板新增「下周计划」一栏，本周起按新版填写。',                 2, 1, DATE_SUB(NOW(), INTERVAL 2 DAY)),
     (4,  '周报已汇总',       '你的本周周报已被部门负责人查看。',                             2, 1, DATE_SUB(NOW(), INTERVAL 2 DAY)),
     (6,  '系统升级通知',     '系统将于本周日 22:00 - 23:00 进行维护升级。',                 2, 0, DATE_SUB(NOW(), INTERVAL 6 HOUR)),
-    (2,  '本周部门提交情况', '技术中心本周还有 2 人次未提交日报，请及时催报。',             2, 0, DATE_SUB(NOW(), INTERVAL 5 HOUR)),
+    (2,  '本周部门提交情况', '技术中心 3 人需填日报，今天已有 2 人提交。\n王帆的日报还是草稿，没点「提交日报」不算数。\n明细可在「汇总中心 · 按人」按人查看。', 2, 0, DATE_SUB(NOW(), INTERVAL 5 HOUR)),
     (2,  '周报汇总完成',     '技术中心本周 4 份周报已汇总，可在汇总中心查看。',             2, 1, DATE_SUB(NOW(), INTERVAL 1 DAY)),
     (9,  '月度经营会材料',   '请在周五前提交各部门周报汇总，用于月度经营会。',             2, 0, DATE_SUB(NOW(), INTERVAL 8 HOUR)),
     (9,  '本月数据看板已更新', '11 月上半月全公司提交率较上月提升 4 个百分点，可在看板查看。', 2, 1, DATE_SUB(NOW(), INTERVAL 2 DAY)),
     (61, '本周回归任务',     '本轮回归 42 条用例已完成 38 条，剩余 4 条待复测。',           2, 0, DATE_SUB(NOW(), INTERVAL 5 HOUR)),
     -- 管理员：系统通知为主，不掺任何人的业务内容
-    (1,  '账号开通申请待处理', '质量保障部提交了 1 个账号开通申请，请到「用户管理」处理。', 2, 0, DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+    (1,  '账号申请 · 刘思远（质量保障部 / 员工）', '姓名：刘思远\n部门：质量保障部\n期望角色：员工\n联系方式：138-0013-8000\n申请理由：新入职，需要填报日报并查看项目看板', 2, 0, DATE_SUB(NOW(), INTERVAL 2 HOUR)),
     (1,  '权限巡检提醒',     '系统将于本周五自动导出权限报表，请提前核对部门与角色。',     2, 0, DATE_SUB(NOW(), INTERVAL 9 HOUR)),
     (1,  '数据库备份完成',   '每日 02:00 的全量备份已完成，共 8 张表。',                     2, 1, DATE_SUB(NOW(), INTERVAL 16 HOUR));
 

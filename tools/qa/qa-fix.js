@@ -75,6 +75,25 @@ function ok(name, cond, extra) {
   const names = [...wb.body.matchAll(/roster__name">\s*([^<]+)/g)].map(x => x[1].trim()).filter(Boolean);
   ok('未交名单含具体人名', names.length > 0, names.join(' / ') || '名单为空');
 
+  // 催报按钮就在弹窗里，不必跳去消息中心
+  ok('弹窗内有催报按钮',
+    /name="action" value="remind"/.test(wb.body) && /name="from" value="workbench"/.test(wb.body),
+    '');
+  const r1 = await req(l.j, '/message', 'POST',
+    `_token=${token(wb.body)}&action=remind&from=workbench`);
+  ok('催报后回工作台', r1.s === 302 && /\/workbench\?msg=reminded/.test(r1.h.location || ''),
+    r1.h.location || '');
+
+  // 项目说明搬进弹窗
+  const pd = await req(a.j, '/admin/members?kind=project&id=1');
+  ok('项目弹窗带说明', pd.s === 200 && /mbr__desc/.test(pd.body),
+    pd.s + ' ' + (/mbr__desc[\s\S]{0,120}>([^<]{4,})/.exec(pd.body) || [, ''])[1].trim().slice(0, 20));
+
+  // 消息正文按「字段：值」分行，谁申请的、怎么联系要一眼看到
+  const msgs = await req(a.j, '/message');
+  ok('申请消息含姓名与联系方式',
+    /姓名：/.test(msgs.body) && /联系方式：/.test(msgs.body) && /部门：/.test(msgs.body), '');
+
   // ---------- 9. 500 页不回显异常 ----------
   const e500 = await req(a.j, '/error/500.jsp');
   const noLeak = !/Exception|SQLException|com\.example|at java\.|org\.apache/i.test(e500.body);

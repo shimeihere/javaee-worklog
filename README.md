@@ -26,7 +26,7 @@
 | `/reports/weekly` 周报填报 | `/weekly/list`、`/weekly/edit`、`/weekly/save` | 一周一份，`start_date` 恒为周一 |
 | `/reports/summary` 汇总中心 | `/summary` | 四维度（人 / 部门 / 项目 / 日）+ 日期区间 + 关键字 + 下钻 + CSV 导出 |
 | `/dashboard` 数据看板 | `/board` | ECharts：趋势折线、部门横向柱、项目环形、工时排行 |
-| 消息中心 + 催报 | `/message` | 部门负责人一键/单人催报，同一天不重复打扰 |
+| 消息中心 + 催报 | `/message` | 负责人在工作台「今日未交」弹窗内一键催报，同一天不重复打扰 |
 | 个人中心 | `/profile` | 档案 + 改密码 |
 | 系统设置（用户/部门/项目/审计） | `/admin/users`、`/admin/depts`、`/admin/projects`、`/admin/audit` | 全 CRUD + 操作审计留痕 |
 | JWT + 拦截器鉴权 | session + 手写 `AuthFilter` | 课程要求手写过滤器防越权 |
@@ -260,7 +260,7 @@ D:\Tomcat_9\bin\startup.bat
 | 10 | 高管访问 `/report/list` | 403（不在业务口） | ✅ |
 | 11 | 管理员访问 `/report/*`、`/board`、`/summary` | 403 | ✅ |
 | 12 | 负责人访问 `/summary` | 200，只含本部门 | ✅ |
-| 13 | 负责人一键催报 | 生成站内信，同一天不重复 | ✅ `n=1` |
+| 13 | 负责人催报 | 工作台「今日未交」弹窗内一键发送，同一天不重复 | ✅ `n=1` |
 | 14 | 管理员新建用户 / 部门 / 项目 | 列表可见 + 审计留痕 | ✅ |
 | 15 | 删除还有人的部门 | 拒绝并提示 | ✅ `err_hasuser` |
 | 16 | 汇总中心导出 CSV | 带 BOM 的 UTF-8，Excel 不乱码 | ✅ |

@@ -15,8 +15,6 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -87,9 +85,10 @@ public class ApplyServlet extends BaseServlet {
             String contact = Web.str(req, "contact");
             error = checkReset(username, contact);
             title = "密码重置申请 · " + username;
-            content = "申请账号：" + username
-                    + "；联系方式：" + blankTo(contact, "未填写")
-                    + "；申请时间：" + now();
+            // 一条消息一个字段一行：管理员是要照着这些信息去办事的，
+            // 拼成一段"；"连读的分号长句，得来回扫三遍才能找到手机号
+            content = "申请账号：" + username + "\n"
+                    + "联系方式：" + blankTo(contact, "未填写");
         } else {
             String realName = Web.str(req, "realName");
             String contact = Web.str(req, "contact");
@@ -101,12 +100,11 @@ public class ApplyServlet extends BaseServlet {
             error = checkApply(realName, contact, deptId, role, reason);
             title = "账号申请 · " + realName + "（" + blankTo(deptName, "未指定部门")
                     + " / " + roleLabel(role) + "）";
-            content = "姓名：" + realName
-                    + "；部门：" + blankTo(deptName, "未指定")
-                    + "；期望角色：" + roleLabel(role)
-                    + "；联系方式：" + contact
-                    + "；理由：" + reason
-                    + "；申请时间：" + now();
+            content = "姓名：" + realName + "\n"
+                    + "部门：" + blankTo(deptName, "未指定") + "\n"
+                    + "期望角色：" + roleLabel(role) + "\n"
+                    + "联系方式：" + contact + "\n"
+                    + "申请理由：" + reason;
         }
 
         if (error != null) {
@@ -253,10 +251,6 @@ public class ApplyServlet extends BaseServlet {
             return "";
         }
         return text.length() <= max ? text : text.substring(0, max - 1) + "…";
-    }
-
-    private static String now() {
-        return new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date());
     }
 
     /** 手写一个小 JSON：只有一个布尔、一条提示、一个新令牌，不值得引库。 */

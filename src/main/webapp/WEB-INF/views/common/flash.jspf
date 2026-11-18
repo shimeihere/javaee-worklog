@@ -16,7 +16,17 @@
     <c:when test="${flashCode == 'deleted'}"><c:set var="flashText" value="已删除"/><c:set var="flashType" value="ok"/></c:when>
     <c:when test="${flashCode == 'read'}"><c:set var="flashText" value="已标为已读"/><c:set var="flashType" value="ok"/></c:when>
     <c:when test="${flashCode == 'allread'}"><c:set var="flashText" value="全部消息已标为已读"/><c:set var="flashType" value="ok"/></c:when>
-    <c:when test="${flashCode == 'reminded'}"><c:set var="flashText" value="已发送催报提醒"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'reminded'}">
+        <c:choose>
+            <c:when test="${param.n == '0'}">
+                <c:set var="flashText" value="今天已经催过这几个人了，没有重复发送"/>
+            </c:when>
+            <c:otherwise>
+                <c:set var="flashText" value="已给 ${param.n} 人发送催报提醒"/>
+            </c:otherwise>
+        </c:choose>
+        <c:set var="flashType" value="ok"/>
+    </c:when>
     <c:when test="${flashCode == 'pwd'}"><c:set var="flashText" value="密码已修改，请用新密码重新登录"/><c:set var="flashType" value="ok"/></c:when>
     <c:when test="${flashCode == 'noperm'}"><c:set var="flashText" value="没有该操作权限"/><c:set var="flashType" value="error"/></c:when>
     <c:when test="${flashCode == 'notfound'}"><c:set var="flashText" value="记录不存在或不属于你"/><c:set var="flashType" value="error"/></c:when>

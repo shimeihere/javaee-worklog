@@ -55,6 +55,7 @@ public class AdminMembersServlet extends BaseServlet {
         }
 
         String title;
+        String desc = null;
         List<User> members;
         boolean root = false;
 
@@ -76,6 +77,8 @@ public class AdminMembersServlet extends BaseServlet {
                 return;
             }
             title = project.getProjectName();
+            // 项目说明放弹窗里：列表那一行只有 11px，长一点的描述根本读不清
+            desc = project.getDescription();
             members = userDao.listByProject(id.longValue());
         }
 
@@ -89,6 +92,7 @@ public class AdminMembersServlet extends BaseServlet {
         req.setAttribute("kind", kind);
         req.setAttribute("kindLabel", "dept".equals(kind) ? "部门" : "项目");
         req.setAttribute("title", title);
+        req.setAttribute("desc", desc);
         req.setAttribute("root", Boolean.valueOf(root));
         req.setAttribute("members", members);
         req.setAttribute("normalCount", Integer.valueOf(normal));

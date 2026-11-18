@@ -1876,6 +1876,15 @@ body.sidebar-collapsed .i-fold { display: none; }
   letter-spacing: 2px;
 }
 
+/* 项目说明：比元信息重、比标题轻。列表行里 11px 根本读不清，挪到弹窗后按 13.5px 排 */
+.wl-dialog__titles .mbr__desc {
+  margin: 0;
+  color: rgba(40, 38, 36, 0.68);
+  font-size: 13.5px;
+  line-height: 1.85;
+  white-space: pre-line;
+}
+
 .mbr__acct {
   margin-left: 7px;
   color: rgba(40, 38, 36, 0.34);
@@ -2482,6 +2491,9 @@ body.wl-locked { overflow: hidden; }
   overscroll-behavior: contain;
 }
 
+/* 花名册要放项目说明，600px 一行排不下会频繁折行；加宽到 660 仍然在 1440 下居中舒服 */
+#membersDialog { width: 660px; }
+
 .wl-dialog__textarea {
   display: block;
   width: 100%;
@@ -2529,6 +2541,7 @@ body.wl-locked { overflow: hidden; }
 
 .wl-dialog__hint { color: rgba(40, 38, 36, 0.34); font-size: 11px; line-height: 1.6; }
 .wl-dialog__actions { display: flex; flex: none; gap: 10px; }
+.wl-dialog__actions form { display: inline-flex; }
 
 /* ---------------- 导入结果条 ---------------- */
 .batch-result { align-items: flex-start; }

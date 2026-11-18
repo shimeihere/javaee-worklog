@@ -182,7 +182,6 @@
                         <a class="name-link" role="button" tabindex="0"
                            data-members data-kind="project" data-id="${p.id}"><c:out value="${p.projectName}"/></a>
                     </div>
-                    <div class="cell-sub"><c:out value="${p.description}"/></div>
                 </td>
                 <td><c:out value="${p.leaderName}"/></td>
                 <td class="muted"><c:out value="${p.deptName}"/></td>

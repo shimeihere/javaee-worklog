@@ -58,10 +58,6 @@ public class MessageServlet extends BaseServlet {
         req.setAttribute("readFilter", read == null ? "all" : read);
         req.setAttribute("typeFilter", msgType);
         req.setAttribute("unreadCount", Long.valueOf(messageDao.countUnread(userId)));
-        req.setAttribute("canRemind", Boolean.valueOf(user.isDeptLeader()));
-        if (user.isDeptLeader()) {
-            req.setAttribute("pendingList", statsDao.pendingToday(user.getDeptId()));
-        }
         forward(req, resp, "message/index.jsp");
     }
 
@@ -95,6 +91,10 @@ public class MessageServlet extends BaseServlet {
                 redirect(req, resp, "/message?msg=noperm");
                 return;
             }
+            // 入口现在有两个：负责人工作台的「今日未交」弹窗、消息中心。
+            // 从弹窗发起的，回工作台，别把用户从半路甩到消息中心。
+            boolean fromWorkbench = "workbench".equals(Web.str(req, "from"));
+            String back = fromWorkbench ? "/workbench" : "/message";
             Long targetId = Web.lng(req, "userId");
             List<UserRow> pending = statsDao.pendingToday(user.getDeptId());
             int sent = 0;
@@ -114,7 +114,7 @@ public class MessageServlet extends BaseServlet {
                 messageDao.insert(msg);
                 sent++;
             }
-            redirect(req, resp, "/message?msg=reminded&n=" + sent);
+            redirect(req, resp, back + "?msg=reminded&n=" + sent);
             return;
         }
 

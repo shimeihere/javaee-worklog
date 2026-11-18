@@ -340,9 +340,15 @@
                 </div>
 
                 <div class="wl-dialog__foot">
-                    <span class="wl-dialog__hint">名单随提交实时减少；催报走「消息中心」发站内信</span>
+                    <span class="wl-dialog__hint">提醒以站内信发出，同一个人当天只发一条</span>
                     <div class="wl-dialog__actions">
                         <button class="btn btn-ghost" type="button" data-dialog-close>关闭</button>
+                        <form action="${ctx}/message" method="post" data-once>
+                            <input type="hidden" name="_token" value="${sessionScope.formToken}">
+                            <input type="hidden" name="action" value="remind">
+                            <input type="hidden" name="from" value="workbench">
+                            <button class="btn btn-primary" type="submit">提醒这 ${fn:length(pendingList)} 人</button>
+                        </form>
                     </div>
                 </div>
             </div>

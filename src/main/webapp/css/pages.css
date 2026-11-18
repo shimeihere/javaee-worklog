@@ -1495,8 +1495,8 @@ display: flex;
 .pg-messages .msg {
 display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 14px 12px;
+  gap: 14px;
+  padding: 16px 14px;
   border-radius: 10px;
   cursor: pointer;
   transition:
@@ -1514,7 +1514,7 @@ background: rgba(63, 74, 90, 0.035);
 flex: 0 0 auto;
   width: 7px;
   height: 7px;
-  margin-top: 6px;
+  margin-top: 8px;
   border-radius: 50%;
   background: rgba(63, 74, 90, 0.15);
 }
@@ -1537,17 +1537,18 @@ display: flex;
 }
 .pg-messages .msg__top b {
 color: var(--wl-text);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.5;
 }
 .pg-messages .msg.is-unread .msg__top b {
 color: var(--wl-primary);
 }
 .pg-messages .msg__type {
-padding: 1px 8px;
+padding: 2px 8px;
   border-radius: var(--wl-radius-tag);
-  font-size: 10px;
-  line-height: 1.7;
+  font-size: 11px;
+  line-height: 1.6;
 }
 .pg-messages .msg__type.is-system {
 background: rgba(122, 106, 147, 0.12);
@@ -1558,10 +1559,12 @@ background: rgba(185, 154, 122, 0.16);
   color: #8a7156;
 }
 .pg-messages .msg__content {
-margin: 5px 0 0;
-  color: rgba(40, 38, 36, 0.5);
-  font-size: 12px;
-  line-height: 1.7;
+margin: 8px 0 0;
+  color: rgba(40, 38, 36, 0.66);
+  font-size: 13.5px;
+  line-height: 1.9;
+  /* 消息正文按「字段：值」一行一条，换行必须原样保留，否则又挤成一坨 */
+  white-space: pre-line;
 }
 .pg-messages .msg__right {
 display: flex;
@@ -1571,8 +1574,8 @@ display: flex;
   flex: 0 0 auto;
 }
 .pg-messages .msg__right time {
-color: rgba(40, 38, 36, 0.32);
-  font-size: 11px;
+color: rgba(40, 38, 36, 0.4);
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
 }
 .pg-messages .msg__action {

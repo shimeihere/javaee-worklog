@@ -17,13 +17,6 @@
                 <p>催报提醒与系统通知都在这里</p>
             </div>
             <div class="messages__actions">
-                <c:if test="${canRemind}">
-                    <form action="${ctx}/message" method="post" data-once>
-                        <input type="hidden" name="_token" value="${sessionScope.formToken}">
-                        <input type="hidden" name="action" value="remind">
-                        <button class="el-button" type="submit">提醒未提交成员</button>
-                    </form>
-                </c:if>
                 <form action="${ctx}/message" method="post" data-once>
                     <input type="hidden" name="_token" value="${sessionScope.formToken}">
                     <input type="hidden" name="action" value="all">

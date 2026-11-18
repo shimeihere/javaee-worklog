@@ -12,6 +12,10 @@
     <div class="wl-dialog__titles">
         <p class="mbr__kind">${kindLabel}</p>
         <h2><c:out value="${title}"/></h2>
+        <%-- 项目说明放在这里：列表行里那行 11px 的灰字读不清，也没地方展开 --%>
+        <c:if test="${not empty desc}">
+            <p class="mbr__desc"><c:out value="${desc}"/></p>
+        </c:if>
         <p>共 ${fn:length(members)} 人 · 其中正常 ${normalCount} 人<c:if test="${normalCount < fn:length(members)}">，已禁用 ${fn:length(members) - normalCount} 人</c:if></p>
     </div>
     <button class="wl-modal__x" type="button" data-members-close aria-label="关闭">
