@@ -1,0 +1,19 @@
+<%--
+    管理页外壳（只有标题区 + 容器，没有页内 Tab）
+    ---------------------------------------------------------------------------
+    原来的 [部门][用户][项目][审计日志] 页签已经拆成侧边栏的四个独立菜单，
+    每个菜单一条真实路由（/admin/depts、/admin/users、/admin/projects、/admin/audit），
+    点一下是整页跳转，高亮由 head.jspf 依据 activeMenu 直接渲染。
+    本片段只负责统一标题区和 .pg-settings 容器，视觉沿用原来的白卡与表格。
+    用法：页面先设 pageTitle / pageSub / activeMenu，include 本片段开头，
+    末尾再 include _settings_close.jspf 收尾。
+--%>
+<div class="pg-settings">
+    <div class="settings">
+
+        <header class="settings__head">
+            <div>
+                <h1><c:out value="${pageTitle}"/></h1>
+                <p><c:out value="${pageSub}"/></p>
+            </div>
+        </header>

@@ -1,0 +1,7 @@
+        </main>
+    </div>
+</div>
+
+<script src="${ctx}/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
+                             http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
+         version="4.0">
+
+    <display-name>周览 Worklog · 企业日报周报与项目看板系统</display-name>
+
+    <!-- ==================================================================
+         过滤器：顺序 = 声明顺序。
+         1. EncodingFilter  先统一编码，否则中文参数进来就已经是乱码；
+         2. AuthFilter      登录 + 越权矩阵；
+         3. FormTokenFilter 一次性令牌，防重复提交。
+         ================================================================== -->
+    <filter>
+        <filter-name>EncodingFilter</filter-name>
+        <filter-class>com.example.report.filter.EncodingFilter</filter-class>
+        <init-param>
+            <param-name>encoding</param-name>
+            <param-value>UTF-8</param-value>
+        </init-param>
+    </filter>
+    <filter-mapping>
+        <filter-name>EncodingFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>AuthFilter</filter-name>
+        <filter-class>com.example.report.filter.AuthFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>FormTokenFilter</filter-name>
+        <filter-class>com.example.report.filter.FormTokenFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>FormTokenFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+
+    <!-- ==================================================================
+         Servlet：全部在此注册，代码里不得出现 @WebServlet
+         ================================================================== -->
+
+    <servlet>
+        <servlet-name>IndexServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.IndexServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>IndexServlet</servlet-name>
+        <url-pattern>/index</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>LoginServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.LoginServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LoginServlet</servlet-name>
+        <url-pattern>/login</url-pattern>
+    </servlet-mapping>
+
+    <!-- 登录页两个出口：申请开通账号（整页）与找回密码（弹窗里的 AJAX 提交） -->
+    <servlet>
+        <servlet-name>ApplyServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.ApplyServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ApplyServlet</servlet-name>
+        <url-pattern>/apply</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>LogoutServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.LogoutServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LogoutServlet</servlet-name>
+        <url-pattern>/logout</url-pattern>
+    </servlet-mapping>
+
+    <!-- 实验一：生命周期演示，故意不配 load-on-startup，让 init 在首次请求时触发 -->
+    <servlet>
+        <servlet-name>LifecycleServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.LifecycleServlet</servlet-class>
+        <init-param>
+            <param-name>servletName</param-name>
+            <param-value>生命周期演示Servlet</param-value>
+        </init-param>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LifecycleServlet</servlet-name>
+        <url-pattern>/lifecycle</url-pattern>
+    </servlet-mapping>
+
+    <!-- ===== 工作台 ===== -->
+    <servlet>
+        <servlet-name>WorkbenchServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.WorkbenchServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>WorkbenchServlet</servlet-name>
+        <url-pattern>/workbench</url-pattern>
+    </servlet-mapping>
+
+    <!-- ===== 日报模块 ===== -->
+    <servlet>
+        <servlet-name>ReportListServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.report.ReportListServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ReportListServlet</servlet-name>
+        <url-pattern>/report/list</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>ReportEditServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.report.ReportEditServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ReportEditServlet</servlet-name>
+        <url-pattern>/report/edit</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>ReportSaveServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.report.ReportSaveServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ReportSaveServlet</servlet-name>
+        <url-pattern>/report/save</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>ReportCalendarServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.report.ReportCalendarServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ReportCalendarServlet</servlet-name>
+        <url-pattern>/report/calendar</url-pattern>
+    </servlet-mapping>
+
+    <!-- ===== 周报模块 ===== -->
+    <servlet>
+        <servlet-name>WeeklyListServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.weekly.WeeklyListServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>WeeklyListServlet</servlet-name>
+        <url-pattern>/weekly/list</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>WeeklyEditServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.weekly.WeeklyEditServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>WeeklyEditServlet</servlet-name>
+        <url-pattern>/weekly/edit</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>WeeklySaveServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.weekly.WeeklySaveServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>WeeklySaveServlet</servlet-name>
+        <url-pattern>/weekly/save</url-pattern>
+    </servlet-mapping>
+
+    <!-- ===== 汇总 / 看板 ===== -->
+    <servlet>
+        <servlet-name>SummaryServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.SummaryServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SummaryServlet</servlet-name>
+        <url-pattern>/summary</url-pattern>
+    </servlet-mapping>
+
+    <!-- 汇总中心层层下钻：第一层名单（400px） / 第二层明细（720px），
+         都返回 HTML 片段给前端 fetch，不整页跳转 -->
+    <servlet>
+        <servlet-name>SummaryRosterServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.SummaryRosterServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SummaryRosterServlet</servlet-name>
+        <url-pattern>/summary/roster</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>SummaryDetailServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.SummaryDetailServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SummaryDetailServlet</servlet-name>
+        <url-pattern>/summary/detail</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>BoardServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.BoardServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>BoardServlet</servlet-name>
+        <url-pattern>/board</url-pattern>
+    </servlet-mapping>
+
+    <!-- ===== 消息 / 个人中心 ===== -->
+    <servlet>
+        <servlet-name>MessageServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.MessageServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>MessageServlet</servlet-name>
+        <url-pattern>/message</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>ProfileServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.ProfileServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ProfileServlet</servlet-name>
+        <url-pattern>/profile</url-pattern>
+    </servlet-mapping>
+
+    <!-- ===== 系统设置（仅 ADMIN） ===== -->
+    <servlet>
+        <servlet-name>AdminSettingsServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.admin.AdminSettingsServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdminSettingsServlet</servlet-name>
+        <url-pattern>/admin/settings</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>AdminUserServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.admin.AdminUserServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdminUserServlet</servlet-name>
+        <url-pattern>/admin/users</url-pattern>
+    </servlet-mapping>
+
+    <!-- 批量新增账号：只接 POST，和列表页同一个模块（/admin/* 由 AuthFilter 统一限定 ADMIN） -->
+    <servlet>
+        <servlet-name>BatchCreateUserServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.admin.BatchCreateUserServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>BatchCreateUserServlet</servlet-name>
+        <url-pattern>/admin/users/batch</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>AdminDeptServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.admin.AdminDeptServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdminDeptServlet</servlet-name>
+        <url-pattern>/admin/depts</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>AdminProjectServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.admin.AdminProjectServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdminProjectServlet</servlet-name>
+        <url-pattern>/admin/projects</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>AdminAuditServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.admin.AdminAuditServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdminAuditServlet</servlet-name>
+        <url-pattern>/admin/audit</url-pattern>
+    </servlet-mapping>
+
+    <!-- ==================================================================
+         静态包含片段（.jspf）默认按 ISO-8859-1 解析，中文会变成 mojibake，
+         必须用 jsp-property-group 显式声明 UTF-8，否则侧边栏 / 页脚全乱码。
+         ================================================================== -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <url-pattern>*.jspf</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+        </jsp-property-group>
+    </jsp-config>
+
+    <!-- ==================================================================
+         会话、欢迎页、错误页
+         ================================================================== -->
+    <session-config>
+        <session-timeout>30</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+    </session-config>
+
+    <welcome-file-list>
+        <welcome-file>index</welcome-file>
+    </welcome-file-list>
+
+    <error-page>
+        <error-code>404</error-code>
+        <location>/error/404.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/error/500.jsp</location>
+    </error-page>
+    <error-page>
+        <exception-type>java.lang.Throwable</exception-type>
+        <location>/error/500.jsp</location>
+    </error-page>
+
+</web-app>

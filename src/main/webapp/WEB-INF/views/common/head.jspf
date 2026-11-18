@@ -1,0 +1,289 @@
+<%--
+  公共布局上半部分：侧边栏 + 顶栏 + 内容区开始
+  ---------------------------------------------------------------------------
+  这是 .jspf 静态包含片段：taglib 由外层页面在顶部统一声明，这里不重复声明，
+  否则指令会晚于 c: 标签出现，Jasper 报 "prefix [c] ... previously used by an action"。
+
+  外层页面需先设置：
+    pageTitle  —— 面包屑第二级 + <title>
+    activeMenu —— 当前高亮：workbench / daily / weekly / summary / board / message
+                  / admin-dept / admin-user / admin-project / admin-audit
+  菜单按角色用 c:if 服务端渲染：无权限的菜单不会出现在 HTML 里，而不是用 CSS 藏起来。
+
+  管理员是一套平铺菜单：每个维护模块都是独立的 Servlet 路由（/admin/depts 等），
+  点菜单即整页跳转，高亮由服务端根据 activeMenu 直接渲染，不依赖任何前端 Tab 切换。
+--%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="me" value="${sessionScope.loginUser}"/>
+<c:set var="navUnread" value="${empty navUnread ? 0 : navUnread}"/>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#F7F6F3">
+    <title><c:out value="${pageTitle}"/> · 周览 Worklog</title>
+    <%-- pages.css 是原型页面骨架，app.css 是设计系统 + 覆盖层，必须后加载 --%>
+    <link rel="stylesheet" href="${ctx}/css/pages.css">
+    <link rel="stylesheet" href="${ctx}/css/app.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.8 20v-5.6h4.4V20"/>
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M14.5 5.5 18.5 9.5"/>
+    </symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24">
+        <path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/>
+    </symbol>
+    <symbol id="i-tickets" viewBox="0 0 24 24">
+        <path d="M3 7h18v4a2 2 0 0 0 0 4v2H3v-2a2 2 0 0 0 0-4V7Z"/><path d="M9 7v10"/>
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24">
+        <path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-4"/><path d="M12 16V8"/><path d="M16 16v-6"/>
+    </symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.2"/>
+        <path d="M19.4 14.4a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9 2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2 2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9 2 2 0 1 1 0 4 1.7 1.7 0 0 0-1.6 1Z"/>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+        <path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16s-2-1.5-2-6.5Z"/><path d="M10.3 19a2 2 0 0 0 3.4 0"/>
+    </symbol>
+    <symbol id="i-fold" viewBox="0 0 24 24">
+        <path d="M4 6h16M4 12h9M4 18h16"/><path d="M20 9.5 16.5 12l3.5 2.5"/>
+    </symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+    </symbol>
+    <symbol id="i-down" viewBox="0 0 24 24">
+        <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="i-right" viewBox="0 0 24 24">
+        <path d="m9 5 7 7-7 7"/>
+    </symbol>
+    <symbol id="i-left" viewBox="0 0 24 24">
+        <path d="m15 5-7 7 7 7"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 15v3.5h14V15"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 4v12"/><path d="m7.5 11.5 4.5 4.5 4.5-4.5"/><path d="M5 19h14"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/>
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24">
+        <path d="M3.5 6.5h6l2 2.5h9v10h-17V6.5Z"/>
+    </symbol>
+    <symbol id="i-building" viewBox="0 0 24 24">
+        <path d="M4 20V5.5h9V20"/><path d="M13 10h7v10"/><path d="M7 9h3M7 13h3M7 17h3M16 13h1M16 17h1"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 13 4.5 4.5L19 7"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+        <rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M9 3.5v3M15 3.5v3"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M5 7h14"/><path d="M9 7V4.5h6V7"/><path d="M7 7v12h10V7"/><path d="M10.5 10.5v5M13.5 10.5v5"/>
+    </symbol>
+</svg>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <div class="sidebar__brand" id="sidebarBrand">
+            <span class="brand-word" id="brandWord">Worklog</span>
+            <span class="brand-w is-hidden" id="brandW" aria-label="Worklog">W</span>
+        </div>
+
+        <nav class="sidebar__nav">
+            <a class="nav-item ${activeMenu == 'workbench' ? 'is-active' : ''}"
+               href="${ctx}/workbench" data-tip="工作台">
+                <span class="nav-item__bar"></span>
+                <span class="nav-item__icon"><svg class="i"><use href="#i-home"/></svg></span>
+                <span class="nav-item__label">工作台</span>
+            </a>
+
+            <%-- 管理员菜单的第一项：消息中心。放在工作台之后，和其余角色共用顶栏角标数据 --%>
+            <c:if test="${me.admin}">
+                <a class="nav-item ${activeMenu == 'message' ? 'is-active' : ''}"
+                   href="${ctx}/message" data-tip="消息中心">
+                    <span class="nav-item__bar"></span>
+                    <span class="nav-item__icon"><svg class="i"><use href="#i-bell"/></svg></span>
+                    <span class="nav-item__label">消息中心</span>
+                </a>
+            </c:if>
+
+            <c:if test="${me.filler}">
+                <a class="nav-item ${activeMenu == 'daily' ? 'is-active' : ''}"
+                   href="${ctx}/report/edit" data-tip="日报填报">
+                    <span class="nav-item__bar"></span>
+                    <span class="nav-item__icon"><svg class="i"><use href="#i-edit"/></svg></span>
+                    <span class="nav-item__label">日报填报</span>
+                </a>
+                <a class="nav-item ${activeMenu == 'weekly' ? 'is-active' : ''}"
+                   href="${ctx}/weekly/edit" data-tip="周报填报">
+                    <span class="nav-item__bar"></span>
+                    <span class="nav-item__icon"><svg class="i"><use href="#i-doc"/></svg></span>
+                    <span class="nav-item__label">周报填报</span>
+                </a>
+            </c:if>
+
+            <c:if test="${me.deptLeader or me.executive}">
+                <a class="nav-item ${activeMenu == 'summary' ? 'is-active' : ''}"
+                   href="${ctx}/summary" data-tip="汇总中心">
+                    <span class="nav-item__bar"></span>
+                    <span class="nav-item__icon"><svg class="i"><use href="#i-tickets"/></svg></span>
+                    <span class="nav-item__label">汇总中心</span>
+                </a>
+                <a class="nav-item ${activeMenu == 'board' ? 'is-active' : ''}"
+                   href="${ctx}/board" data-tip="数据看板">
+                    <span class="nav-item__bar"></span>
+                    <span class="nav-item__icon"><svg class="i"><use href="#i-chart"/></svg></span>
+                    <span class="nav-item__label">数据看板</span>
+                </a>
+            </c:if>
+
+            <%-- 管理员：四个维护模块平铺成独立菜单项，各自一条真实路由 --%>
+            <c:if test="${me.admin}">
+                <a class="nav-item ${activeMenu == 'admin-dept' ? 'is-active' : ''}"
+                   href="${ctx}/admin/depts" data-tip="部门管理">
+                    <span class="nav-item__bar"></span>
+                    <span class="nav-item__icon"><svg class="i"><use href="#i-building"/></svg></span>
+                    <span class="nav-item__label">部门管理</span>
+                </a>
+                <a class="nav-item ${activeMenu == 'admin-user' ? 'is-active' : ''}"
+                   href="${ctx}/admin/users" data-tip="用户管理">
+                    <span class="nav-item__bar"></span>
+                    <span class="nav-item__icon"><svg class="i"><use href="#i-user"/></svg></span>
+                    <span class="nav-item__label">用户管理</span>
+                </a>
+                <a class="nav-item ${activeMenu == 'admin-project' ? 'is-active' : ''}"
+                   href="${ctx}/admin/projects" data-tip="项目管理">
+                    <span class="nav-item__bar"></span>
+                    <span class="nav-item__icon"><svg class="i"><use href="#i-folder"/></svg></span>
+                    <span class="nav-item__label">项目管理</span>
+                </a>
+                <a class="nav-item ${activeMenu == 'admin-audit' ? 'is-active' : ''}"
+                   href="${ctx}/admin/audit" data-tip="审计日志">
+                    <span class="nav-item__bar"></span>
+                    <span class="nav-item__icon"><svg class="i"><use href="#i-doc"/></svg></span>
+                    <span class="nav-item__label">审计日志</span>
+                </a>
+            </c:if>
+        </nav>
+
+        <footer class="sidebar__foot">
+            <span class="version" id="sideVersion">v1.0 · MVP</span>
+        </footer>
+    </aside>
+
+    <div class="app-shell__body">
+        <header class="topbar">
+            <div class="topbar__left">
+                <button class="icon-btn" type="button" id="sidebarToggle" aria-label="收起侧边栏">
+                    <svg class="i i-fold"><use href="#i-fold"/></svg>
+                    <svg class="i i-expand"><use href="#i-expand"/></svg>
+                </button>
+
+                <nav class="crumbs">
+                    <c:choose>
+                        <c:when test="${activeMenu == 'workbench'}">
+                            <span class="current">工作台</span>
+                        </c:when>
+                        <c:otherwise>
+                            <a href="${ctx}/workbench">工作台</a>
+                            <span class="sep">/</span>
+                            <span class="current"><c:out value="${pageTitle}"/></span>
+                        </c:otherwise>
+                    </c:choose>
+                </nav>
+            </div>
+
+            <div class="topbar__right">
+                <div class="pop-host">
+                    <button class="icon-btn" type="button" data-pop="msg" aria-label="消息中心">
+                        <span class="badge-wrap">
+                            <svg class="i" style="font-size:18px"><use href="#i-bell"/></svg>
+                            <c:if test="${navUnread > 0}">
+                                <span class="badge-dot">${navUnread > 99 ? 99 : navUnread}</span>
+                            </c:if>
+                        </span>
+                    </button>
+
+                    <div class="pop">
+                        <div class="msg-panel">
+                            <div class="msg-panel__head">
+                                <b>消息</b>
+                                <span>${navUnread} 条未读</span>
+                            </div>
+                            <c:choose>
+                                <c:when test="${empty navMessages}">
+                                    <p class="msg-panel__empty">暂无未读消息</p>
+                                </c:when>
+                                <c:otherwise>
+                                    <ul class="msg-panel__list">
+                                        <c:forEach var="m" items="${navMessages}">
+                                            <li class="msg-item">
+                                                <span class="msg-item__dot ${m.msgType == 1 ? 'is-remind' : 'is-system'}"></span>
+                                                <div class="msg-item__body">
+                                                    <b><c:out value="${m.title}"/></b>
+                                                    <p><c:out value="${m.content}"/></p>
+                                                </div>
+                                                <time><c:out value="${m.timeText}"/></time>
+                                            </li>
+                                        </c:forEach>
+                                    </ul>
+                                </c:otherwise>
+                            </c:choose>
+                            <div class="msg-panel__foot">
+                                <form method="get" action="${ctx}/message" style="display:inline">
+                                    <button type="submit">查看全部 →</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pop-host">
+                    <button class="user" type="button" data-pop="user">
+                        <span class="user__avatar"><c:out value="${me.initial}"/></span>
+                        <span class="user__text">
+                            <b><c:out value="${me.realName}"/></b>
+                            <small><c:out value="${me.roleLabel}"/></small>
+                        </span>
+                        <svg class="i user__caret"><use href="#i-down"/></svg>
+                    </button>
+
+                    <div class="pop">
+                        <div class="dropdown">
+                            <span class="dropdown__item is-disabled">
+                                <c:out value="${empty me.deptName ? '未分配部门' : me.deptName}"/>
+                            </span>
+                            <a class="dropdown__item" href="${ctx}/profile">个人信息</a>
+                            <div class="dropdown__divider"></div>
+                            <a class="dropdown__item" href="${ctx}/logout">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="app-main">

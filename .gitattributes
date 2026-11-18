@@ -1,0 +1,23 @@
+# 行尾统一：Windows 脚本用 CRLF，其余一律 LF（否则 .sh 在 Linux 上会报 bad interpreter）
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.sh   text eol=lf
+*.sql  text eol=lf
+*.java text eol=lf
+*.jsp  text eol=lf
+*.jspf text eol=lf
+*.xml  text eol=lf
+*.css  text eol=lf
+*.js   text eol=lf
+*.md   text eol=lf
+*.properties text eol=lf
+
+# 图片不参与行尾转换
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.woff binary
+*.woff2 binary
+*.ttf  binary

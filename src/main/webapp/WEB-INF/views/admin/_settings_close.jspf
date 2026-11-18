@@ -1,0 +1,3 @@
+<%-- 与 _settings_open.jspf 配对，负责闭合 .pg-settings 容器 --%>
+    </div>
+</div>

@@ -1,0 +1,40 @@
+<%--
+  轻提示：把 URL 上的 ?msg=xxx 或后端放进 request 的 flash 渲染成一条 ElMessage 风格的提示。
+  页面在 head.jspf 之后 include 本片段即可，无需每个 Servlet 都拼中文。
+--%>
+<c:set var="flashCode" value="${param.msg}"/>
+<c:set var="flashText" value="${flash}"/>
+<c:set var="flashType" value="${empty flashType ? 'info' : flashType}"/>
+<c:choose>
+    <c:when test="${flashCode == 'saved'}"><c:set var="flashText" value="草稿已保存"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'submitted'}"><c:set var="flashText" value="已提交，进入部门统计口径"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'withdrawn'}"><c:set var="flashText" value="已撤回为草稿，可继续修改"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'created'}"><c:set var="flashText" value="新增成功"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'updated'}"><c:set var="flashText" value="修改已保存"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'status'}"><c:set var="flashText" value="账号状态已更新"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'reset'}"><c:set var="flashText" value="密码已重置为 123456"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'deleted'}"><c:set var="flashText" value="已删除"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'read'}"><c:set var="flashText" value="已标为已读"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'allread'}"><c:set var="flashText" value="全部消息已标为已读"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'reminded'}"><c:set var="flashText" value="已发送催报提醒"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'pwd'}"><c:set var="flashText" value="密码已修改，请用新密码重新登录"/><c:set var="flashType" value="ok"/></c:when>
+    <c:when test="${flashCode == 'noperm'}"><c:set var="flashText" value="没有该操作权限"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'notfound'}"><c:set var="flashText" value="记录不存在或不属于你"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'baddate'}"><c:set var="flashText" value="日期格式不正确"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'future'}"><c:set var="flashText" value="不能填写未来的日期"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'err_param'}"><c:set var="flashText" value="参数不完整，请检查后重试"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'err_dup'}"><c:set var="flashText" value="该账号或名称已存在"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'err_username'}"><c:set var="flashText" value="账号只能由 3-20 位字母、数字或下划线组成"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'err_dept'}"><c:set var="flashText" value="该角色必须指定部门"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'err_self'}"><c:set var="flashText" value="不能把自己降级或禁用"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'err_pwd'}"><c:set var="flashText" value="原密码不正确"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'err_confirm'}"><c:set var="flashText" value="两次输入的新密码不一致"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'err_short'}"><c:set var="flashText" value="新密码至少 6 位"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'err_submit'}"><c:set var="flashText" value="提交失败：内容校验未通过"/><c:set var="flashType" value="error"/></c:when>
+</c:choose>
+<c:if test="${not empty flashText}">
+    <div class="wl-toast is-${flashType}">
+        <svg class="i"><use href="#i-check"/></svg>
+        <span><c:out value="${flashText}"/></span>
+    </div>
+</c:if>

@@ -1,0 +1,26 @@
+# ---------- 构建产物 ----------
+target/
+*.class
+*.war
+*.log
+
+# ---------- IDE ----------
+.idea/
+*.iml
+.vscode/
+
+# ---------- 本机环境 / 工具缓存（不应进仓库） ----------
+.workbuddy/
+.tools/
+.edge-profile*/
+node_modules/
+
+# ---------- 开发过程中的临时脚本与截图 ----------
+# tools/qa 是验收脚本，保留；tools/shot 是一次性的探测/截图脚本，几十个文件，不留
+tools/shot/
+shots/
+
+# ---------- 系统 ----------
+.DS_Store
+Thumbs.db
+desktop.ini

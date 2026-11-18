@@ -1,0 +1,133 @@
+package com.example.report.dto;
+
+import com.example.report.util.DateUtils;
+
+import java.sql.Date;
+
+/** 周报列表展示行。 */
+public class WeeklyRow {
+
+    private Long id;
+    private Long userId;
+    private String userName;
+    private String deptName;
+    private String projectName;
+    private Date startDate;
+    private Date endDate;
+    private String summary;
+    private String plan;
+    private int status;
+
+    public String getRangeText() {
+        return DateUtils.format(startDate) + " ~ " + DateUtils.format(endDate);
+    }
+
+    /** 明细卡片第一行：11.10 - 11.16 这一周 */
+    public String getRangeLabel() {
+        if (startDate == null || endDate == null) {
+            return "";
+        }
+        return DateUtils.format(startDate) + " ~ " + DateUtils.format(endDate);
+    }
+
+    /** 明细卡片正文的别名：周报正文是 summary。 */
+    public String getContent() {
+        return summary;
+    }
+
+    public boolean isSubmitted() {
+        return status == 1;
+    }
+
+    public String getStatusLabel() {
+        return status == 1 ? "已提交" : "草稿";
+    }
+
+    public String getSummaryBrief() {
+        if (summary == null) {
+            return "";
+        }
+        String one = summary.replace("\r", " ").replace("\n", " ").trim();
+        return one.length() <= 70 ? one : one.substring(0, 70) + "…";
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public String getDeptName() {
+        return deptName;
+    }
+
+    public void setDeptName(String deptName) {
+        this.deptName = deptName;
+    }
+
+    public String getProjectName() {
+        return projectName;
+    }
+
+    public void setProjectName(String projectName) {
+        this.projectName = projectName;
+    }
+
+    public Date getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(Date startDate) {
+        this.startDate = startDate;
+    }
+
+    public Date getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(Date endDate) {
+        this.endDate = endDate;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public void setSummary(String summary) {
+        this.summary = summary;
+    }
+
+    public String getPlan() {
+        return plan;
+    }
+
+    public void setPlan(String plan) {
+        this.plan = plan;
+    }
+
+    public int getStatus() {
+        return status;
+    }
+
+    public void setStatus(int status) {
+        this.status = status;
+    }
+}
