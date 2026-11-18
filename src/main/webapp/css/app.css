@@ -1889,25 +1889,27 @@ body.sidebar-collapsed .i-fold { display: none; }
 .roster__item.is-off .roster__name,
 .roster__item.is-off .roster__avatar { opacity: 0.55; }
 
-/* 列表里的「N 人」：可点，虚线底暗示可以打开 */
-.mbr-link {
-  padding: 0;
-  border: none;
-  border-bottom: 1px dashed rgba(63, 74, 90, 0.3);
-  background: none;
-  color: var(--wl-primary);
+/* 部门名 / 项目名：点它打开成员名单。
+   不用虚线下划线 —— 名字是这一列的主角，整列都画线会把表格切碎；
+   平时就是正常正文，hover 才明确表态，键盘聚焦给外描边。 */
+.name-link {
+  color: inherit;
   font: inherit;
-  font-weight: 600;
   text-decoration: none;
+  border-bottom: 1px solid transparent;
   cursor: pointer;
   transition: var(--wl-motion);
 }
 
-.mbr-link:hover { color: var(--wl-violet); border-bottom-color: rgba(122, 106, 147, 0.55); }
-.mbr-link:focus-visible { outline: 2px solid rgba(122, 106, 147, 0.5); outline-offset: 3px; border-radius: 3px; }
+.name-link:hover { color: var(--wl-primary); border-bottom-color: rgba(63, 74, 90, 0.3); }
+.name-link:focus-visible { outline: 2px solid rgba(122, 106, 147, 0.5); outline-offset: 3px; border-radius: 3px; }
 
-.mbr-link.is-zero { color: rgba(40, 38, 36, 0.36); border-bottom-color: rgba(40, 38, 36, 0.16); }
-.mbr-link.is-zero:hover { color: var(--wl-violet); }
+/* 鼠标进到行里就把名字标出来：不靠常驻的下划线整列喊"点我"，
+   但也不能让人猜不到 —— 整行的 hover 是表格本来就在做的动作 */
+.tbl tbody tr:hover .name-link {
+  color: var(--wl-primary);
+  border-bottom-color: rgba(63, 74, 90, 0.26);
+}
 
 
 /* 分段控件与下拉框必须严格同高：seg 的内容盒 32 + 内边距 6 + 描边 2 = 40 */
@@ -2472,6 +2474,14 @@ body.wl-locked { overflow: hidden; }
 
 .wl-dialog__body { padding: 16px 22px 4px; }
 
+/* 名单类弹窗（花名册 / 今日未交）人可能很多：只让名单区自己滚，头尾固定 */
+#membersDialog .wl-dialog__body,
+#pendingDialog .wl-dialog__body {
+  max-height: min(50vh, 400px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .wl-dialog__textarea {
   display: block;
   width: 100%;
@@ -2754,7 +2764,9 @@ body.lg-body::before { display: none; }
   font-feature-settings: "tnum" 1;
 }
 
-.pg-login .lgs-sep { margin: 0 5px; color: rgba(40, 38, 36, 0.2); }
+/* 分隔点必须和日期里那个「·」同色同重：日期串里的点是正文色，
+   这里再用浅一档的灰，一行里就会出现一大一小两个点 */
+.pg-login .lgs-sep { margin: 0 5px; color: inherit; }
 
 /* 标语：功能化陈述，替掉上一版的两行诗 —— 后台是「数据感」，
    这里就不该出现抒情句式，只说明这个系统干什么 */

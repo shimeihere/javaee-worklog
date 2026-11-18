@@ -56,6 +56,21 @@
                     <a class="btn btn-ghost" href="${ctx}/admin/depts">取消</a>
                 </div>
             </form>
+
+            <%-- 删除不占列表的操作列，收进编辑面板底部：列表一列"编辑"就够，
+                 删除是低频且不可逆的动作，不该和编辑并排站在一起 --%>
+            <div class="panel-extra">
+                <span class="panel-extra__hint">部门下还有成员或子部门时删不掉，需要先迁走人、先删子部门</span>
+                <div class="panel-extra__actions">
+                    <form action="${ctx}/admin/depts" method="post"
+                          onsubmit="return confirm('确认删除部门「${fn:escapeXml(editDept.deptName)}」？此操作不可撤销。')">
+                        <input type="hidden" name="_token" value="${sessionScope.formToken}">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id" value="${editDept.id}">
+                        <button class="btn btn-danger btn-sm" type="submit">删除部门</button>
+                    </form>
+                </div>
+            </div>
         </div>
     </details>
 </c:if>
@@ -101,7 +116,7 @@
             <th>部门</th>
             <th style="width:100px">人数</th>
             <th style="width:90px">排序</th>
-            <th style="width:200px">操作</th>
+            <th style="width:90px">操作</th>
         </tr>
         </thead>
         <tbody>
@@ -113,24 +128,17 @@
                             <c:when test="${n.depth == 0}"><span class="leaf">●</span></c:when>
                             <c:otherwise><span class="leaf">└</span></c:otherwise>
                         </c:choose>
-                        <span class="cell-main"><c:out value="${n.name}"/></span>
+                        <span class="cell-main">
+                            <%-- 部门名可点：管理员能看这个部门有哪些人，但看不到他们写了什么日报 --%>
+                            <a class="name-link" role="button" tabindex="0"
+                               data-members data-kind="dept" data-id="${n.id}"><c:out value="${n.name}"/></a>
+                        </span>
                     </div>
                 </td>
-                <td class="num">
-                    <%-- 人数可点：管理员能看这个部门有哪些人，但看不到他们写了什么日报 --%>
-                    <a class="mbr-link ${n.userCount == 0 ? 'is-zero' : ''}" role="button" tabindex="0"
-                       data-members data-kind="dept" data-id="${n.id}">${n.userCount} 人</a>
-                </td>
+                <td class="num ${n.userCount == 0 ? 'muted' : ''}">${n.userCount} 人</td>
                 <td class="num">${n.sortOrder}</td>
                 <td>
                     <a class="btn btn-ghost btn-sm" href="${ctx}/admin/depts?editId=${n.id}">编辑</a>
-                    <form action="${ctx}/admin/depts" method="post" style="display:inline"
-                          onsubmit="return confirm('确认删除这个部门？')">
-                        <input type="hidden" name="_token" value="${sessionScope.formToken}">
-                        <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="id" value="${n.id}">
-                        <button class="btn btn-danger btn-sm" type="submit">删除</button>
-                    </form>
                 </td>
             </tr>
         </c:forEach>

@@ -177,15 +177,16 @@
         <c:forEach var="p" items="${rows}">
             <tr>
                 <td>
-                    <div class="cell-main"><c:out value="${p.projectName}"/></div>
+                    <div class="cell-main">
+                        <%-- 项目名可点：看这个项目有哪些人；能看组织关系，看不到他们写了什么 --%>
+                        <a class="name-link" role="button" tabindex="0"
+                           data-members data-kind="project" data-id="${p.id}"><c:out value="${p.projectName}"/></a>
+                    </div>
                     <div class="cell-sub"><c:out value="${p.description}"/></div>
                 </td>
                 <td><c:out value="${p.leaderName}"/></td>
                 <td class="muted"><c:out value="${p.deptName}"/></td>
-                <td class="num">
-                    <a class="mbr-link ${p.memberCount == 0 ? 'is-zero' : ''}" role="button" tabindex="0"
-                       data-members data-kind="project" data-id="${p.id}">${p.memberCount} 人</a>
-                </td>
+                <td class="num ${p.memberCount == 0 ? 'muted' : ''}">${p.memberCount} 人</td>
                 <td class="num"><fmt:formatDate value="${p.plannedEndDate}" pattern="yyyy-MM-dd"/></td>
                 <td><span class="tag ${p.status == 0 ? 'tag-submitted' : 'tag-ghost'}">${p.statusLabel}</span></td>
                 <td>

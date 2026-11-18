@@ -31,7 +31,7 @@
             <div class="lgs-pitch">
                 <p class="lgs-date">
                     <c:out value="${todayLabel}"/><span class="lgs-sep" aria-hidden="true">·</span><time
-                        class="lgs-clock" id="lgsClock">--:--:--</time>
+                        class="lgs-clock" id="lgsClock">--:--</time>
                 </p>
                 <p class="lgs-claim">把工作说清楚，<br>让进度<em>一目了然</em>。</p>
             </div>

@@ -46,6 +46,16 @@
         <section class="kpi-grid">
             <c:forEach var="k" items="${kpis}">
                 <c:choose>
+                    <c:when test="${not empty k.dialog}">
+                        <%-- 名单就在本页，弹窗看，不跳走；<button> 里只放 span，保证 HTML 合法 --%>
+                        <button type="button"
+                                class="kpi is-clickable ${not empty k.tone ? 'is-'.concat(k.tone) : ''}"
+                                data-dialog="${k.dialog}">
+                            <span class="kpi__label"><c:out value="${k.label}"/></span>
+                            <span class="kpi__value"><c:out value="${k.value}"/><span class="kpi__unit"><c:out value="${k.unit}"/></span></span>
+                            <span class="kpi__hint"><c:out value="${k.hint}"/></span>
+                        </button>
+                    </c:when>
                     <c:when test="${not empty k.href}">
                         <a class="kpi is-clickable ${not empty k.tone ? 'is-'.concat(k.tone) : ''}"
                            href="${ctx}${k.href}">
@@ -294,6 +304,51 @@
         </c:otherwise>
     </c:choose>
 
+    <%-- 今日未交名单：KPI 卡片点开，直接看是哪个两个人，不用跳去消息中心猜 --%>
+    <c:if test="${me.deptLeader and not empty pendingList}">
+        <dialog class="wl-dialog" id="pendingDialog" aria-labelledby="pendingTitle">
+            <div class="wl-dialog__holder">
+                <div class="wl-dialog__head">
+                    <div class="wl-dialog__titles">
+                        <p class="mbr__kind">今日未交</p>
+                        <h2 id="pendingTitle">今天还没交日报的人</h2>
+                        <p>
+                            <c:out value="${empty me.deptName ? '全公司' : me.deptName}"/>
+                            · 共 ${fn:length(pendingList)} 人 · 截至此刻没有提交记录
+                        </p>
+                    </div>
+                    <button class="wl-modal__x" type="button" data-dialog-close aria-label="关闭">
+                        <svg class="i" aria-hidden="true"><use href="#i-close"/></svg>
+                    </button>
+                </div>
+
+                <div class="wl-dialog__body">
+                    <ul class="roster">
+                        <c:forEach var="m" items="${pendingList}">
+                            <li class="roster__item">
+                                <span class="roster__avatar"><c:out value="${fn:substring(m.realName, 0, 1)}"/></span>
+                                <span class="roster__name">
+                                    <c:out value="${m.realName}"/>
+                                    <em class="mbr__acct"><c:out value="${m.username}"/></em>
+                                </span>
+                                <span class="roster__meta">
+                                    <span class="roster__role">${m.roleLabel}</span>
+                                </span>
+                            </li>
+                        </c:forEach>
+                    </ul>
+                </div>
+
+                <div class="wl-dialog__foot">
+                    <span class="wl-dialog__hint">名单随提交实时减少；催报走「消息中心」发站内信</span>
+                    <div class="wl-dialog__actions">
+                        <button class="btn btn-ghost" type="button" data-dialog-close>关闭</button>
+                    </div>
+                </div>
+            </div>
+        </dialog>
+    </c:if>
+
 </div>
 </div>
 
@@ -306,6 +361,28 @@
                 window.location.href = this.getAttribute('data-href');
             });
         }
+    })();
+
+    /* KPI 卡片弹窗：原生 <dialog>，Esc / 焦点陷阱 / 遮罩都由浏览器给 */
+    (function () {
+        var dialog = document.getElementById('pendingDialog');
+        if (!dialog || typeof dialog.showModal !== 'function') {
+            return;
+        }
+        document.addEventListener('click', function (event) {
+            var opener = event.target.closest('[data-dialog]');
+            if (opener) {
+                event.preventDefault();
+                if (!dialog.open) {
+                    dialog.showModal();
+                }
+                return;
+            }
+            if (event.target.closest('[data-dialog-close]')) {
+                event.preventDefault();
+                dialog.close();
+            }
+        });
     })();
 </script>
 

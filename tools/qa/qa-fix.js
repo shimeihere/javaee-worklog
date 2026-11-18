@@ -67,8 +67,13 @@ function ok(name, cond, extra) {
 
   const l = await login('liyue', '123456');
   const wb = await req(l.j, '/workbench');
-  const kpi = /待提醒名单<\/p>\s*<p class="kpi__value">\s*(\d+)<span class="kpi__unit">([^<]+)<\/span>/.exec(wb.body);
-  ok('「待提醒名单」单位为「人」', kpi && kpi[2] === '人', kpi ? `${kpi[1]} ${kpi[2]}` : '未匹配到 KPI');
+  const kpi = /今日未交<\/span>[\s\S]{0,120}?kpi__value">\s*(\d+)<span class="kpi__unit">([^<]+)<\/span>/.exec(wb.body);
+  ok('「今日未交」单位为「人」且可点开名单',
+    kpi && kpi[2] === '人' && /data-dialog="pendingDialog"/.test(wb.body) && /id="pendingDialog"/.test(wb.body),
+    kpi ? `${kpi[1]} ${kpi[2]}` : '未匹配到 KPI');
+  // 名单弹窗里必须真的有人名，否则"点开也不知道是谁"
+  const names = [...wb.body.matchAll(/roster__name">\s*([^<]+)/g)].map(x => x[1].trim()).filter(Boolean);
+  ok('未交名单含具体人名', names.length > 0, names.join(' / ') || '名单为空');
 
   // ---------- 9. 500 页不回显异常 ----------
   const e500 = await req(a.j, '/error/500.jsp');

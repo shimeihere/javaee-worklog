@@ -261,10 +261,10 @@ public class WorkbenchServlet extends BaseServlet {
                     submitted + " / " + members + " 人已提交"));
             list.add(new Kpi("本周提交率", String.valueOf(weekRate), "%",
                     "已提交 " + weekSubmitted + "/" + weekWorkdays + " 个工作日"));
-            Kpi remindKpi = new Kpi("待提醒名单", String.valueOf(remind), "人",
-                    remind > 0 ? "点击查看可以催报的成员" : "本周全员已交");
+            Kpi remindKpi = new Kpi("今日未交", String.valueOf(remind), "人",
+                    remind > 0 ? "点开看是谁还没交" : "今天全员已交");
             if (remind > 0) {
-                remindKpi.tone("warm").link("/message");
+                remindKpi.tone("warm").dialog("pendingDialog");
             }
             list.add(remindKpi);
             list.add(new Kpi("未读消息", String.valueOf(unread), "条",

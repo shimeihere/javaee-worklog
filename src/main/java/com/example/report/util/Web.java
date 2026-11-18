@@ -20,7 +20,8 @@ public final class Web {
      */
     public static String todayLabel() {
         LocalDate today = LocalDate.now();
-        return today.getMonthValue() + "月" + today.getDayOfMonth() + "日 · 周"
+        // 带年份：跨年复习 / 答辩在次年 1 月时，「11月18日」会让人分不清是哪一年
+        return today.getYear() + "年" + today.getMonthValue() + "月" + today.getDayOfMonth() + "日 · 周"
                 + WEEK[today.getDayOfWeek().getValue() - 1];
     }
 

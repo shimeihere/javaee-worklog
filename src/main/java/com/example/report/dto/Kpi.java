@@ -12,8 +12,10 @@ public class Kpi {
     private String hint;
     /** 数值配色：空 / warm（暖驼）/ danger（红） */
     private String tone;
-    /** 可点击跳转的地址（负责人「待提醒名单」用） */
+    /** 可点击跳转的地址 */
     private String href;
+    /** 点击后打开的同页弹窗 id（负责人「待提醒名单」用：名单就在本页，不必跳走） */
+    private String dialog;
 
     public Kpi(String label, String value, String unit, String hint) {
         this.label = label;
@@ -29,6 +31,11 @@ public class Kpi {
 
     public Kpi link(String value) {
         this.href = value;
+        return this;
+    }
+
+    public Kpi dialog(String value) {
+        this.dialog = value;
         return this;
     }
 
@@ -54,5 +61,9 @@ public class Kpi {
 
     public String getHref() {
         return href;
+    }
+
+    public String getDialog() {
+        return dialog;
     }
 }

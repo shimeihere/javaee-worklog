@@ -102,6 +102,24 @@ transform: translateY(-1px) scale(0.99);
 .pg-workbench .kpi.is-clickable {
 cursor: pointer;
 }
+/* 可点开的 KPI 用 <button> 承载（键盘可达），擦掉 UA 的居中与控件字体；
+   卡片内部只允许 span，所以标签与提示要自己撑成块级 */
+.pg-workbench button.kpi {
+display: block;
+  width: 100%;
+  margin: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+}
+.pg-workbench button.kpi .kpi__label,
+.pg-workbench button.kpi .kpi__hint {
+display: block;
+}
+.pg-workbench button.kpi:focus-visible {
+outline: 2px solid rgba(122, 106, 147, 0.5);
+  outline-offset: 3px;
+}
 .pg-workbench .remind-dialog {
 border-radius: 16px;
   padding: 8px 6px 18px;
