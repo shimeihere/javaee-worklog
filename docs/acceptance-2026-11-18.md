@@ -636,3 +636,77 @@ node tools/shot/q-zhouxin.js   12/12 PASS
 qa-fix              全部 PASS（含按人 10 行）
 qa-mine             全部 PASS
 ```
+
+---
+
+## 十七、「提交日报」变成了「保存草稿」（2026-11-26）
+
+### 17.1 现象
+
+点「提交日报」，页面回到填报页，右上角提示是「草稿已保存」，徽标仍是「草稿」，日历上那一天还是灰点。
+
+### 17.2 根因
+
+`app.js` 的 `initForms()` 给所有 `form[data-once]` 挂了个 `submit` 监听，用来防连点：
+
+```js
+form.addEventListener('submit', function () {
+  var buttons = form.querySelectorAll('button[type="submit"]');
+  for (var j = 0; j < buttons.length; j++) { buttons[j].disabled = true; }
+});
+```
+
+而日报表单靠按钮自己的 `name="action"` 区分动作：
+
+```html
+<button type="submit" name="action" value="save">保存草稿</button>
+<button type="submit" name="action" value="submit">提交日报</button>
+```
+
+`submit` 事件在表单数据序列化**之前**触发。被 `disabled` 的按钮不属于「成功控件」，
+浏览器构造请求体时直接把它丢掉 —— 于是 `action` 参数消失。服务端 `ReportSaveServlet`：
+
+```java
+String action = Web.str(req, "action");
+if (action == null) { action = "save"; }   // 兜底成保存
+```
+
+结果就是「点提交 → 走后端保存分支 → 存成草稿」。同一个坑也吃了「撤回重填」按钮。
+周报表单结构相同，同样中招。
+
+受影响的只有这两张表单：其他页面把动作放在隐藏域 `<input type="hidden" name="action">`，
+按钮本身没有 `name`，禁用不影响提交值。
+
+### 17.3 改法
+
+不再 disable，改成给表单加一个 class，用 CSS 挡点击：
+
+```js
+form.addEventListener('submit', function () {
+  form.classList.add('is-submitting');   // 按钮保持 enabled，name/value 照常提交
+});
+```
+
+```css
+form.is-submitting { pointer-events: none; }
+form.is-submitting button[type="submit"] { opacity: 0.6; cursor: default; }
+```
+
+`pointer-events: none` 一样能挡住第二次点击，但不动表单状态，提交值完整。
+
+### 17.4 验证
+
+```
+node tools/shot/q-submit.js     8/8 PASS
+  打开填报页是草稿状态
+  提示「已提交，进入部门统计口径」（不是「草稿已保存」）
+  页面状态徽标变「已提交」
+  库里 status=1，content_done 有正文
+  点「撤回重填」→ status=0
+  点「保存草稿」→ 仍是 status=0，提示「草稿已保存」
+  控制台无报错
+
+周报同链路：点「提交周报」→ status=1（已改正）
+```
+
+验证跑完重灌 `init.sql` 回到基线（12 账号 / 45 日报 / 4 周报）。

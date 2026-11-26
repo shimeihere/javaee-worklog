@@ -256,16 +256,19 @@
     }
   }
 
-  /* ---------------- 无刷新提交的防重复点击 ---------------- */
+  /* ---------------- 防重复点击 ----------------
+     注意：这里不能把按钮设成 disabled。
+     禁用发生在 submit 之后、表单数据序列化之前，被禁用的按钮不算「成功控件」，
+     它的 name/value 会被浏览器直接丢掉 —— 日报的两个按钮靠 name="action"
+     区分「保存草稿」和「提交」，一旦被丢掉，服务端读不到 action 就退回 save，
+     于是「点提交 → 变成了存草稿」。改成加一个 class 用 CSS 挡住点击，
+     按钮仍然是 enabled 的，值照常提交。 */
   function initForms() {
     var forms = document.querySelectorAll('form[data-once]');
     for (var i = 0; i < forms.length; i++) {
       (function (form) {
         form.addEventListener('submit', function () {
-          var buttons = form.querySelectorAll('button[type="submit"]');
-          for (var j = 0; j < buttons.length; j++) {
-            buttons[j].disabled = true;
-          }
+          form.classList.add('is-submitting');
         });
       })(forms[i]);
     }

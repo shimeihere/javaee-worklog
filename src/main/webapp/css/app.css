@@ -663,6 +663,11 @@ body.sidebar-collapsed .i-fold { display: none; }
   color: #fff;
 }
 
+/* 提交中：挡住重复点击，但不 disable 按钮（否则按钮的 name/value 不会被提交） */
+form.is-submitting { pointer-events: none; }
+form.is-submitting button[type="submit"] { opacity: 0.6; cursor: default; }
+form.is-submitting .el-button { transform: none; }
+
 .el-button.is-text,
 .el-button.is-link {
   height: auto;
