@@ -11,7 +11,7 @@
 <c:choose>
     <c:when test="${param.msg == 'created'}"><div class="alert alert-ok">账号已创建，初始密码 123456（可在新建时自定义）。</div></c:when>
     <c:when test="${param.msg == 'updated'}"><div class="alert alert-ok">账号信息已更新。</div></c:when>
-    <c:when test="${param.msg == 'status'}"><div class="alert alert-ok">账号状态已更新，禁用账号无法登录。</div></c:when>
+    <c:when test="${param.msg == 'status'}"><div class="alert alert-ok">账号状态已更新：禁用后该账号立即无法登录，随时可以再启用。</div></c:when>
     <c:when test="${param.msg == 'reset'}"><div class="alert alert-ok">密码已重置为 123456。</div></c:when>
     <c:when test="${param.msg == 'err_dup'}"><div class="alert alert-error">这个登录账号已经被占用了。</div></c:when>
     <c:when test="${param.msg == 'err_username'}"><div class="alert alert-error">账号只能是 3 ~ 20 位字母、数字或下划线。</div></c:when>
@@ -200,7 +200,7 @@
             <th style="width:130px">部门</th>
             <th>参与项目</th>
             <th style="width:88px">状态</th>
-            <th style="width:96px">操作</th>
+            <th style="width:150px">操作</th>
         </tr>
         </thead>
         <tbody>
@@ -215,7 +215,21 @@
                 <td class="muted"><c:out value="${empty u.projectNames ? '—' : u.projectNames}"/></td>
                 <td><span class="tag ${u.status == 0 ? 'tag-submitted' : 'tag-disabled'}">${u.statusLabel}</span></td>
                 <td>
-                    <a class="btn btn-ghost btn-sm" href="${ctx}/admin/users?editId=${u.id}">编辑</a>
+                    <div class="row-ops">
+                        <a class="btn btn-ghost btn-sm" href="${ctx}/admin/users?editId=${u.id}">编辑</a>
+                        <%-- 停用 / 启用在列表里就能点，不必进编辑弹窗翻下拉框；
+                             自己的账号不给停用入口（后端 AuthFilter 之外还有一道自我保护） --%>
+                        <c:if test="${u.id != sessionScope.loginUser.id}">
+                            <form action="${ctx}/admin/users" method="post"
+                                  onsubmit="return confirm('确定要${u.status == 0 ? '禁用' : '启用'}这个账号吗？');">
+                                <input type="hidden" name="_token" value="${sessionScope.formToken}">
+                                <input type="hidden" name="action" value="status">
+                                <input type="hidden" name="id" value="${u.id}">
+                                <input type="hidden" name="to" value="${u.status == 0 ? 1 : 0}">
+                                <button type="submit" class="btn btn-ghost btn-sm${u.status == 0 ? ' btn-danger' : ''}">${u.status == 0 ? '禁用' : '启用'}</button>
+                            </form>
+                        </c:if>
+                    </div>
                 </td>
             </tr>
         </c:forEach>

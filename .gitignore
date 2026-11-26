@@ -21,6 +21,14 @@ tools/shot/
 shots/
 preview/
 
+# ---------- 本机便捷脚本 ----------
+# 这几个脚本绑死了本机的 JAVA_HOME / Tomcat 路径 / 数据库密码，只在本机双击用，
+# 不进仓库（别人 clone 下来也跑不起来，README 里给的是等价命令）
+/package-Worklog.bat
+/deploy-Worklog.bat
+/db-reset.bat
+/db-reset.sh
+
 # ---------- 系统 ----------
 .DS_Store
 Thumbs.db

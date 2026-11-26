@@ -167,7 +167,9 @@ INSERT INTO department (id, parent_id, dept_name, sort_order) VALUES
     (4,  1, '市场运营部', 3),
     (21, 1, '质量保障部', 4);
 
--- 用户：11 个账号，密码统一 123456；zhouxin 为禁用账号（验证登录拦截）
+-- 用户：11 个账号，密码统一 123456
+-- 注：zhouxin 曾被管理员停用，后又在「账号编辑 - 账号状态」里启用（见 sys_audit_log 的 ENABLE_USER）。
+-- 停用 / 启用是管理员随时可做的正常操作，停用后该账号立即无法登录，不需要改代码、也不需要重启
 INSERT INTO sys_user (id, username, password, real_name, role, dept_id, status) VALUES
     (1,  'admin',    '123456', '张启明', 'ADMIN',       NULL, 0),
     (2,  'liyue',    '123456', '李悦',   'DEPT_LEADER', 2,    0),
@@ -176,7 +178,7 @@ INSERT INTO sys_user (id, username, password, real_name, role, dept_id, status) 
     (5,  'zhaolin',  '123456', '赵琳',   'EMPLOYEE',    2,    0),
     (6,  'sunqi',    '123456', '孙琪',   'EMPLOYEE',    3,    0),
     (7,  'zhouyang', '123456', '周洋',   'EMPLOYEE',    3,    0),
-    (8,  'zhouxin',  '123456', '周欣',   'EMPLOYEE',    4,    1),
+    (8,  'zhouxin',  '123456', '周欣',   'EMPLOYEE',    4,    0),
     (9,  'boss',     '123456', '周明远', 'EXECUTIVE',   NULL, 0),
     (60, 'yulan',    '123456', '于岚',   'DEPT_LEADER', 21,   0),
     (61, 'chenjia',  '123456', '陈嘉',   'EMPLOYEE',    21,   0);
@@ -199,7 +201,9 @@ INSERT INTO project_member (project_id, user_id) VALUES
     (2, 2), (2, 5), (2, 4),
     (3, 3), (3, 6), (3, 7),
     (4, 3), (4, 7), (4, 4),
-    (5, 4), (5, 5), (5, 61);
+    (5, 4), (5, 5), (5, 61),
+    -- 市场运营部要落地品牌升级的对外推广，所以周欣挂在 3 号项目上
+    (3, 8);
 
 -- 日报：近 6 天，覆盖「已提交 / 草稿」「有项目 / 无项目」
 INSERT INTO daily_report (user_id, project_id, report_date, content_done, content_plan, hours, status) VALUES
@@ -245,7 +249,16 @@ INSERT INTO daily_report (user_id, project_id, report_date, content_done, conten
     (61, NULL, DATE_SUB(CURDATE(), INTERVAL 4 DAY), '执行 Worklog 平台回归用例 42 条，发现 3 个接口返回字段缺失。', '补齐权限相关用例，覆盖四类角色。', 7.0, 1),
     (61, NULL, DATE_SUB(CURDATE(), INTERVAL 3 DAY), '权限用例执行完成，管理员越权访问业务数据的问题已回归通过。', '输出本轮测试报告与遗留风险清单。', 6.5, 1),
     (61, 1,    DATE_SUB(CURDATE(), INTERVAL 1 DAY), '复核数据看板统计口径，提交率与日历页一致。', '跟进两个遗留缺陷。', 7.0, 1),
-    (61, 1,    CURDATE(),                            '编写本周测试报告。', '准备下轮回归。', 3.5, 1);
+    (61, 1,    CURDATE(),                            '编写本周测试报告。', '准备下轮回归。', 3.5, 1),
+
+    -- 市场运营部周欣：8 天前被管理员启用后开始正常填报。
+    -- 他有日报这件事很重要 —— 账号一旦启用就进了「应提交」分母，
+    -- 不给数据就会长期挂在"逾期未填"里，把整个部门提交率拖下去
+    (8, 3, DATE_SUB(CURDATE(), INTERVAL 6 DAY), '品牌升级对外推广方案初稿，梳理公众号 / 官网 / 社群三个渠道的排期。', '与设计确认首轮物料清单与交付时间。', 7.5, 1),
+    (8, 3, DATE_SUB(CURDATE(), INTERVAL 3 DAY), '官网新版文案初稿 2 版，与产品对齐品牌调性与用词口径。', '补充产品卖点段落，准备评审。', 8.0, 1),
+    (8, 3, DATE_SUB(CURDATE(), INTERVAL 2 DAY), '公众号推文发布，首日阅读 3200、转发 186，超预期。', '整理渠道投放数据，输出 ROI 对比。', 7.0, 1),
+    (8, 3, DATE_SUB(CURDATE(), INTERVAL 1 DAY), '渠道 ROI 复盘完成，社群渠道转化率最高，建议下轮预算倾斜。', '准备品牌升级发布会的对外物料。', 6.5, 1),
+    (8, 3, CURDATE(),                           '发布会物料清单定稿，对接三家供应商比价。', '确定供应商并锁定交付节点。', 5.0, 1);
 
 -- 周报：本周 & 上周
 INSERT INTO weekly_report (user_id, project_id, start_date, end_date, summary, plan, status) VALUES
@@ -287,7 +300,7 @@ INSERT INTO sys_message (user_id, title, content, msg_type, is_read, created_at)
 -- 审计日志（时间用相对值，免得后台日志列表里全是"同一秒"）
 INSERT INTO sys_audit_log (operator_id, operator_name, action, target_type, target_id, detail, created_at) VALUES
     (1, '张启明', 'CREATE_USER', 'USER', 61, '新建账号「chenjia」，姓名=陈嘉，角色=EMPLOYEE，部门=质量保障部', DATE_SUB(NOW(), INTERVAL 26 DAY)),
-    (1, '张启明', 'UPDATE_USER', 'USER', 8,  '禁用账号「zhouxin」，状态=1', DATE_SUB(NOW(), INTERVAL 18 DAY)),
+    (1, '张启明', 'ENABLE_USER', 'USER', 8,  '启用账号「zhouxin」，状态=0', DATE_SUB(NOW(), INTERVAL 8 DAY)),
     (1, '张启明', 'RESET_PASSWORD', 'USER', 6, '重置「sunqi」的登录密码', DATE_SUB(NOW(), INTERVAL 9 DAY)),
     (1, '张启明', 'CREATE_PROJECT', 'PROJECT', 4, '新建项目「移动端体验优化」，负责人=陈曦', DATE_SUB(NOW(), INTERVAL 12 DAY)),
     (1, '张启明', 'CREATE_DEPT', 'DEPT', 21, '新建部门「质量保障部」，上级=1', DATE_SUB(NOW(), INTERVAL 38 DAY));

@@ -51,8 +51,10 @@ function ok(name, cond, extra) {
   const b = await login('boss', '123456');
   const sumUser = await req(b.j, '/summary?dim=user&size=100');
   const userRows = (sumUser.body.match(/<tr>/g) || []).length - 1;   // 减表头
-  const hasDisabled = /周欣/.test(sumUser.body);
-  ok('汇总按人 8 行且不含禁用账号', userRows === 8 && !hasDisabled, `${userRows} 行，含周欣=${hasDisabled}`);
+  // 口径：填报名额 = status=0 的员工 + 部门负责人（高管与管理员不参与填报）。
+  // 周欣被管理员启用后重新计入分母，所以是 9 行；只有被禁用的账号才该被剔出去。
+  const hasZhouxin = /周欣/.test(sumUser.body);
+  ok('汇总按人 9 行且含已启用的周欣', userRows === 9 && hasZhouxin, `${userRows} 行，含周欣=${hasZhouxin}`);
 
   const sumDept = await req(b.j, '/summary?dim=dept');
   const market = /市场运营部/.test(sumDept.body);
