@@ -111,7 +111,7 @@
             <header class="table-head">
                 <div class="table-head__left">
                     <h3>${dimLabel}维度</h3>
-                    <span class="table-head__hint">共 ${pageInfo.total} 条 · ${fromText} ~ ${toText}</span>
+                    <span class="table-head__hint">共 ${pageInfo.total} 条 · ${fromText} ~ ${toText} · 提交率按区间统计</span>
                 </div>
                 <a class="el-button export-btn"
                    href="${ctx}/summary?${baseQs}&amp;export=csv">

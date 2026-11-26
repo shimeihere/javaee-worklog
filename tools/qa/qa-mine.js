@@ -43,7 +43,10 @@ function cardLeft(html, name) {
   const lm = await req(l.j, '/mine');
   ok('负责人可以进我的看板', lm.s === 200, `${lm.s}`);
   ok('负责人时间轴节点数 = 2', nodes(lm.body) === 2, `${nodes(lm.body)} 个`);
-  ok('我的看板不含组织排行', !/部门提交率|团队总提交率/.test(lm.body), '');
+  // 只看页面主体（class="pg-mine" 之后）。head.jspf 的头像弹层里有站内信预览，
+  // 那是全站公共外壳，不是「我的看板」的内容，不该算进来。
+  const mineMain = lm.body.split('class="pg-mine"')[1] || '';
+  ok('我的看板不含组织排行', !/部门提交率|团队总提交率|排行/.test(mineMain), '');
 
   // ---------- 4. 高管 / 管理员：403 ----------
   const b = await login('boss', '123456');

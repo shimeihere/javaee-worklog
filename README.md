@@ -206,6 +206,7 @@ Worklog/
 ```bash
 node tools/qa/qa-fix.js     # 18 条：修复回归
 node tools/qa/qa-mine.js    # 11 条：我的看板（越权 403、节点数、超期项目在轴左侧）
+node tools/qa/qa-sync.js    # 15 条：跨角色一致性（提交后负责人/高管的数字要立刻变）
 node tools/qa/qa-sec.js     # 越权与拦截
 node tools/qa/qa-daily.js   # 日报全状态流转
 ```
