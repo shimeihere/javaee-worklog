@@ -167,7 +167,7 @@ INSERT INTO department (id, parent_id, dept_name, sort_order) VALUES
     (4,  1, '市场运营部', 3),
     (21, 1, '质量保障部', 4);
 
--- 用户：11 个账号，密码统一 123456
+-- 用户：12 个账号，密码统一 123456
 -- 注：zhouxin 曾被管理员停用，后又在「账号编辑 - 账号状态」里启用（见 sys_audit_log 的 ENABLE_USER）。
 -- 停用 / 启用是管理员随时可做的正常操作，停用后该账号立即无法登录，不需要改代码、也不需要重启
 INSERT INTO sys_user (id, username, password, real_name, role, dept_id, status) VALUES
@@ -181,7 +181,9 @@ INSERT INTO sys_user (id, username, password, real_name, role, dept_id, status) 
     (8,  'zhouxin',  '123456', '周欣',   'EMPLOYEE',    4,    0),
     (9,  'boss',     '123456', '周明远', 'EXECUTIVE',   NULL, 0),
     (60, 'yulan',    '123456', '于岚',   'DEPT_LEADER', 21,   0),
-    (61, 'chenjia',  '123456', '陈嘉',   'EMPLOYEE',    21,   0);
+    (61, 'chenjia',  '123456', '陈嘉',   'EMPLOYEE',    21,   0),
+    -- 市场运营部负责人：管理员在后台新建（id=62 与界面上自增出来的一致）
+    (62, 'chenli',   '123456', '陈莉',   'DEPT_LEADER', 4,    0);
 
 -- 项目：负责人与所属部门
 INSERT INTO project (id, project_name, leader_id, dept_id, description, planned_end_date, status, created_at) VALUES
@@ -202,8 +204,8 @@ INSERT INTO project_member (project_id, user_id) VALUES
     (3, 3), (3, 6), (3, 7),
     (4, 3), (4, 7), (4, 4),
     (5, 4), (5, 5), (5, 61),
-    -- 市场运营部要落地品牌升级的对外推广，所以周欣挂在 3 号项目上
-    (3, 8);
+    -- 市场运营部要落地品牌升级的对外推广，所以周欣、陈莉都挂在 3 号项目上
+    (3, 8), (3, 62);
 
 -- 日报：近 6 天，覆盖「已提交 / 草稿」「有项目 / 无项目」
 INSERT INTO daily_report (user_id, project_id, report_date, content_done, content_plan, hours, status) VALUES
@@ -258,7 +260,14 @@ INSERT INTO daily_report (user_id, project_id, report_date, content_done, conten
     (8, 3, DATE_SUB(CURDATE(), INTERVAL 3 DAY), '官网新版文案初稿 2 版，与产品对齐品牌调性与用词口径。', '补充产品卖点段落，准备评审。', 8.0, 1),
     (8, 3, DATE_SUB(CURDATE(), INTERVAL 2 DAY), '公众号推文发布，首日阅读 3200、转发 186，超预期。', '整理渠道投放数据，输出 ROI 对比。', 7.0, 1),
     (8, 3, DATE_SUB(CURDATE(), INTERVAL 1 DAY), '渠道 ROI 复盘完成，社群渠道转化率最高，建议下轮预算倾斜。', '准备品牌升级发布会的对外物料。', 6.5, 1),
-    (8, 3, CURDATE(),                           '发布会物料清单定稿，对接三家供应商比价。', '确定供应商并锁定交付节点。', 5.0, 1);
+    (8, 3, CURDATE(),                           '发布会物料清单定稿，对接三家供应商比价。', '确定供应商并锁定交付节点。', 5.0, 1),
+
+    -- 市场运营部负责人陈莉：带团队 + 管渠道预算，和下属周欣同一个项目（3 号，对外推广）
+    (62, 3, DATE_SUB(CURDATE(), INTERVAL 6 DAY), '复盘 11 月渠道预算执行，社群渠道 ROI 最高，把下月预算向社群倾斜 20%。', '组织部门周会，对齐品牌升级推广节奏。', 8.0, 1),
+    (62, 3, DATE_SUB(CURDATE(), INTERVAL 3 DAY), '主持部门周会，确认品牌升级对外推广的三阶段节奏与人员分工。', '跟进设计侧物料交付，盯官网改版节点。', 7.5, 1),
+    (62, 3, DATE_SUB(CURDATE(), INTERVAL 2 DAY), '与产品设计部对齐官网改版视觉素材，锁定 12 月 3 日交付节点。', '审核周欣的渠道投放方案，评估预算合理性。', 8.0, 1),
+    (62, 3, DATE_SUB(CURDATE(), INTERVAL 1 DAY), '审完渠道 ROI 复盘，同意社群渠道加投；驳回两笔超预算申请。', '筹备品牌升级发布会，确认场地与供应商比价结果。', 7.0, 1),
+    (62, 3, CURDATE(),                           '发布会供应商定标，物料交付时间锁在 12 月 1 日；同步风险项给高管。', '准备部门月度总结，梳理下月渠道排期。', 6.5, 1);
 
 -- 周报：本周 & 上周
 INSERT INTO weekly_report (user_id, project_id, start_date, end_date, summary, plan, status) VALUES
@@ -299,6 +308,7 @@ INSERT INTO sys_message (user_id, title, content, msg_type, is_read, created_at)
 
 -- 审计日志（时间用相对值，免得后台日志列表里全是"同一秒"）
 INSERT INTO sys_audit_log (operator_id, operator_name, action, target_type, target_id, detail, created_at) VALUES
+    (1, '张启明', 'CREATE_USER', 'USER', 62, '新建账号「chenli」，姓名=陈莉，角色=DEPT_LEADER，部门=市场运营部', DATE_SUB(NOW(), INTERVAL 40 DAY)),
     (1, '张启明', 'CREATE_USER', 'USER', 61, '新建账号「chenjia」，姓名=陈嘉，角色=EMPLOYEE，部门=质量保障部', DATE_SUB(NOW(), INTERVAL 26 DAY)),
     (1, '张启明', 'ENABLE_USER', 'USER', 8,  '启用账号「zhouxin」，状态=0', DATE_SUB(NOW(), INTERVAL 8 DAY)),
     (1, '张启明', 'RESET_PASSWORD', 'USER', 6, '重置「sunqi」的登录密码', DATE_SUB(NOW(), INTERVAL 9 DAY)),

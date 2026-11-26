@@ -168,6 +168,7 @@ $CATALINA_HOME/bin/startup.sh      # Windows: %CATALINA_HOME%\bin\startup.bat
 | `wangfan` | 王帆 | 员工 | 技术中心 | `/workbench` |
 | `zhaolin` `sunqi` `zhouyang` `chenjia` | 赵琳 孙琪 周洋 陈嘉 | 员工 | 技术 / 产品 / 质量 | `/workbench` |
 | `zhouxin` | 周欣 | 员工 | 市场运营部 | 曾被停用、后由管理员启用的账号，有完整日报，可用来演示启停 |
+| `chenli` | 陈莉 | 部门负责人 | 市场运营部 | 后台新建的负责人账号，能进汇总中心与看板（仅本部门） |
 
 想看时间轴效果，用 `wangfan` 登录再点「我的看板」：他参与 4 个项目，其中 1 个已超期。
 
