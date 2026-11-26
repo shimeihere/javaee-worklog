@@ -19,6 +19,7 @@ node_modules/
 # tools/qa 是验收脚本，保留；tools/shot 是一次性的探测/截图脚本，几十个文件，不留
 tools/shot/
 shots/
+preview/
 
 # ---------- 系统 ----------
 .DS_Store

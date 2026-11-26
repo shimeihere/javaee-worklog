@@ -1,6 +1,4 @@
-# 行尾统一：Windows 脚本用 CRLF，其余一律 LF（否则 .sh 在 Linux 上会报 bad interpreter）
-*.bat  text eol=crlf
-*.cmd  text eol=crlf
+# 行尾统一：源码与脚本一律 LF（否则 .sh 在 Linux 上会报 bad interpreter）
 *.sh   text eol=lf
 *.sql  text eol=lf
 *.java text eol=lf
