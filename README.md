@@ -3,6 +3,15 @@
 > 课程作业版：把原型（Spring Boot 3 + Vue 3 + MyBatis-Plus，见 `D:\IDEA_experience\Worklog`）
 > 按老师要求的「纯手工 JavaEE」技术栈一比一复刻业务与界面。
 
+> **刚 clone 下来？三步就能跑起来：**
+> ① `mysql -uroot -p你的密码 --default-character-set=utf8mb4 < sql/init.sql`（建库 + 灌演示数据，
+> 或者直接双击 `db-reset.bat`）；② 把 `src/main/resources/druid.properties` 里的密码改成你自己的；
+> ③ `mvn clean package`，把 `target/Worklog.war` 丢进 Tomcat 9 的 `webapps`。
+>
+> **演示数据不会过期。** `init.sql` 里没有一个写死的日期，日报周报都用 `CURDATE()` / `DATE_SUB()` 现算 ——
+> **哪一天导入，生成的就是哪一天的数据**：本周工作日已交、上周有缺交、超期项目落在今天左侧。
+> 所以 clone 之后导入即可，不需要手工改数据；库放久了觉得"过期"，重跑一次 `db-reset.bat` 即可（详见第六节）。
+
 技术栈（硬性约束，一条都不许破）：
 
 | 层 | 用的东西 | 明确禁止 |

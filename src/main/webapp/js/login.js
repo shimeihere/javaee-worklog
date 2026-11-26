@@ -137,35 +137,3 @@
         });
     });
 })();
-
-/**
- * 登录页 · 实时时钟
- * ---------------------------------------------------------------------------
- * 日期「2026年11月18日 · 周三」由服务端渲染，保证和服务器是同一天；
- * 时刻交给浏览器本地时间，只到分钟 —— 秒针在登录页上没有信息量，还抢注意力。
- * 数字用 tabular-nums 等宽，分钟跳动时整行不会左右抖。
- */
-(function () {
-    'use strict';
-
-    var node = document.getElementById('lgsClock');
-    if (!node) {
-        return;
-    }
-
-    function pad(value) {
-        return value < 10 ? '0' + value : String(value);
-    }
-
-    function tick() {
-        var now = new Date();
-        var text = pad(now.getHours()) + ':' + pad(now.getMinutes());
-        if (node.textContent !== text) {
-            node.textContent = text;
-            node.setAttribute('datetime', now.toISOString());
-        }
-    }
-
-    tick();
-    window.setInterval(tick, 1000);
-})();

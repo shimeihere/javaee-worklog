@@ -2765,22 +2765,6 @@ body.lg-body::before { display: none; }
   color: var(--lgs-soft);
 }
 
-/* 日期行末尾的实时时钟：等宽数字，秒在跳但整行不抖（tabular-nums） */
-.pg-login .lgs-clock {
-  margin-left: 2px;
-  font-family: var(--wl-mono);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 1px;
-  color: var(--lgs-soft);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-}
-
-/* 分隔点必须和日期里那个「·」同色同重：日期串里的点是正文色，
-   这里再用浅一档的灰，一行里就会出现一大一小两个点 */
-.pg-login .lgs-sep { margin: 0 5px; color: inherit; }
-
 /* 标语：功能化陈述，替掉上一版的两行诗 —— 后台是「数据感」，
    这里就不该出现抒情句式，只说明这个系统干什么 */
 .pg-login .lgs-claim {
