@@ -19,6 +19,8 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * 登录 + 越权拦截过滤器（实验三核心）。
@@ -31,6 +33,8 @@ import java.util.Set;
  * 集中成一张矩阵，看一眼就知道谁能进哪个模块，验收时也好讲。
  */
 public class AuthFilter implements Filter {
+
+    private static final Logger LOG = Logger.getLogger(AuthFilter.class.getName());
 
     /**
      * 免登录入口：登录页、登录接口、静态资源。
@@ -115,15 +119,16 @@ public class AuthFilter implements Filter {
         }
 
         // 顶栏的未读角标与消息浮层：每个页面请求顺带刷一次，避免登录时那个数字一直不变
+        long userId = user.getId().longValue();
         try {
             MessageDao messageDao = new MessageDao();
-            long userId = user.getId().longValue();
             long unread = messageDao.countUnread(userId);
             session.setAttribute("unreadCount", Long.valueOf(unread));
             req.setAttribute("navUnread", Long.valueOf(unread));
             req.setAttribute("navMessages", messageDao.recentUnread(userId, 5));
-        } catch (RuntimeException ignored) {
-            // 消息表异常不应该把整页拖挂
+        } catch (RuntimeException e) {
+            // 消息表异常不应该把整页拖挂，但必须留痕：否则角标恒为 0 且没有任何线索可排查
+            LOG.log(Level.WARNING, "刷新未读消息角标失败，userId=" + userId, e);
         }
 
         chain.doFilter(request, response);
