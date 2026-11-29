@@ -33,3 +33,6 @@ preview/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 实验报告插图：只服务交付的 docx（图片已内嵌），不进代码仓库
+/screenshots/exp*.png
