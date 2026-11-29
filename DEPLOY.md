@@ -14,7 +14,7 @@
 
 `pom.xml` 中 `javax.servlet-api` 与 `javax.servlet.jsp-api` 均为 `provided`，由 Tomcat 9 提供；不要改成 `compile`，否则 war 内容与容器类冲突。
 
-## 2. 外置 Tomcat 9 部署（推荐，课程验收用）
+## 2. 外置 Tomcat 9 部署（推荐）
 
 ### 2.1 初始化数据库
 
@@ -28,7 +28,7 @@ mysql -uroot -p --default-character-set=utf8mb4 < sql/init.sql
 - `--default-character-set=utf8mb4` 不能省，否则中文乱码。
 - 演示数据日期全部由 `CURDATE()` 相对生成，哪天导入就是哪天的数据，不存在“数据过期”。
 - 想保留手录数据、只把日期平移到今天：`mysql -uroot -p worklog < sql/refresh-demo-date.sql`。
-- 演示账号密码为明文 `123456`，仅用于课程演示；生产必须换成加盐哈希。
+- 演示账号密码为明文 `123456`，仅用于演示环境；生产必须换成加盐哈希。
 
 ### 2.2 配置数据库连接
 
@@ -40,7 +40,7 @@ username=<DB_USER>
 password=<DB_PASSWORD>
 ```
 
-**不重打包切换密码**（适用于换环境或搭档部署）：`JDBCUtils` 会读取 JVM 系统属性 `worklog.db.password`，存在且非空时覆盖配置文件中的 `password`。在 Tomcat 的 `bin/` 目录新建本地文件，**不要提交到仓库**：
+**不重打包切换密码**（适用于换环境部署）：`JDBCUtils` 会读取 JVM 系统属性 `worklog.db.password`，存在且非空时覆盖配置文件中的 `password`。在 Tomcat 的 `bin/` 目录新建本地文件，**不要提交到仓库**：
 
 ```bat
 :: Windows: bin/setenv.bat
