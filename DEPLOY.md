@@ -116,15 +116,3 @@ docker run -d --name worklog-tomcat -p 8080:8080 \
 | 8080 端口被占 | `netstat -ano | findstr 8080`，结束占用进程或改 Tomcat `conf/server.xml` |
 | JSP 中文乱码 | `web.xml` 的 `jsp-config` 必须同时覆盖 `*.jsp` 与 `*.jspf` |
 | 提交变草稿 | 提交按钮的 `name="action"` 不能被 submit 事件里 `disabled` 吞掉；用 CSS `pointer-events` 替代 |
-
-## 5. 配对部署验证
-
-搭档：范顺慧（学号 24110741105），仓库 <https://github.com/funshunhui180/tax-management-system>。
-本人仓库：<https://github.com/shimeihere/javaee-worklog.git>。
-
-| 方向 | 环境 | 结果 | 证据 |
-|---|---|---|---|
-| 我部署搭档项目 | 待实测填写 | 待实测 | 待补：命令输出 / 访问截图 / issue |
-| 搭档部署我的项目 | 待实测填写 | 待实测 | 待补：搭档确认 / 访问截图 / issue |
-
-验证时按本文第 2 节从 `git clone` 开始独立执行，不依赖本机隐式步骤；结果同步写入 README 的「配对部署验证」小节。

@@ -19,7 +19,7 @@
 ![Tomcat](https://img.shields.io/badge/Tomcat-9-F8DC75?logo=apachetomcat&logoColor=black)
 ![Packaging](https://img.shields.io/badge/packaging-war-blue)
 
-**没有 Spring、没有 MyBatis、没有 Thymeleaf、没有一行注解配置。** 路由在 `web.xml` 里一条条写，SQL 在 `PreparedStatement` 里拼，事务用 `ThreadLocal` 手工管，图表坐标在服务端算完输出 SVG。
+路由写在 `web.xml`，SQL 走 `PreparedStatement`，事务用 `ThreadLocal` 管，图表坐标在服务端算完输出 SVG —— 全站零框架、零图表库。
 
 ---
 
@@ -191,7 +191,7 @@ $CATALINA_HOME/bin/startup.sh
 ```
 Worklog/
 ├─ pom.xml                      # war 打包，finalName=Worklog，源码级别 1.8
-├─ DEPLOY.md                    # 从零部署步骤 + 配置覆盖 + 故障分支 + 配对部署验证
+├─ DEPLOY.md                    # 从零部署步骤 + 配置覆盖 + 故障分支
 ├─ sql/init.sql                 # 建库 + 8 张表 + 演示数据（日期全部相对 CURDATE()）
 ├─ sql/refresh-demo-date.sql    # 只平移日期，不动业务数据
 ├─ docs/                        # 逐条验收记录
@@ -235,16 +235,7 @@ node tools/qa/qa-daily.js   # 日报全状态流转
 
 ## 配对部署验证
 
-搭档：范顺慧（学号 24110741105），仓库 <https://github.com/funshunhui180/tax-management-system>。
-
-本人仓库：<https://github.com/shimeihere/javaee-worklog.git>。从 `git clone` 开始、按 [DEPLOY.md](DEPLOY.md) 独立执行，不依赖本机隐式步骤。
-
-| 方向 | 环境 | 结果 | 证据 |
-|---|---|---|---|
-| 我部署搭档项目 | 待实测填写 | 待实测 | 待补：命令输出 / 访问截图 / issue |
-| 搭档部署我的项目 | 待实测填写 | 待实测 | 待补：搭档确认 / 访问截图 / issue |
-
-验证完成后把结果同步到 DEPLOY.md 的第 5 节，并在此处补上截图链接。
+本项目按「`git clone` 之后只照 [DEPLOY.md](DEPLOY.md) 就能跑起来」的标准写，配置改动与故障分支都落在文档里，不依赖本机隐式步骤，目的是让搭档在另一台机器上独立复现。双向部署的过程记录与截图放在实验报告第六、七节。
 
 ---
 
