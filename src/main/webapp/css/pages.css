@@ -3642,8 +3642,11 @@ height: 30px;
   -webkit-appearance: none;
   text-overflow: ellipsis;
 }
+/* 项目名比「全部 / 近 30 天」长得多，给宽一点；再长就在胶囊里截断，
+   完整文字仍在 option 里，展开下拉能看到 */
 .pg-mine .fpill__select--wide {
-max-width: 176px;
+max-width: 264px;
+  text-overflow: ellipsis;
 }
 .pg-mine .fpill__chev {
 position: absolute;

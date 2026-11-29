@@ -185,7 +185,7 @@
                         <select class="fpill__select fpill__select--wide" name="pid" onchange="this.form.submit()">
                             <option value="" ${empty pid ? 'selected' : ''}>全部</option>
                             <c:forEach var="p" items="${projectOptions}">
-                                <option value="${p.id}" ${pid == p.id ? 'selected' : ''}><c:out value="${p.projectName}"/></option>
+                                <option value="${p.id}" ${pid == p.id ? 'selected' : ''}><c:out value="${p.label}"/></option>
                             </c:forEach>
                         </select>
                         <svg class="i fpill__chev" aria-hidden="true"><use href="#i-down"/></svg>
@@ -215,7 +215,7 @@
                     <p class="rp__empty">
                         <c:choose>
                             <c:when test="${filtered}">
-                                这个筛选下没有日报，<a class="rp__empty-link" href="${ctx}/mine?tab=daily#records">清除筛选</a>
+                                这个筛选下没有日报，<c:if test="${not empty pid}">（选中的项目可能已归档，只在历史记录里保留）</c:if><a class="rp__empty-link" href="${ctx}/mine?tab=daily#records">清除筛选</a>
                             </c:when>
                             <c:otherwise>还没有写过日报。点右上角「写今天的日报」开始。</c:otherwise>
                         </c:choose>

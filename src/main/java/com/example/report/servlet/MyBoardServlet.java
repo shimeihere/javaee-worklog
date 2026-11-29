@@ -98,7 +98,7 @@ public class MyBoardServlet extends BaseServlet {
 
         req.setAttribute("reports", reports);
         req.setAttribute("weeklies", weeklies);
-        req.setAttribute("projectOptions", projectDao.listReportedBy(userId));
+        req.setAttribute("projectOptions", projectDao.listFilterOptions(userId));
         req.setAttribute("st", Web.str(req, "st") == null ? "" : Web.str(req, "st"));
         req.setAttribute("range", range);
         req.setAttribute("pid", projectId);

@@ -1,5 +1,6 @@
 package com.example.report.dao;
 
+import com.example.report.dto.ProjectOption;
 import com.example.report.entity.Project;
 
 import java.sql.ResultSet;
@@ -135,16 +136,32 @@ public class ProjectDao extends BaseDao {
     }
 
     /**
-     * 我为哪些项目写过日报或周报（去重），给「记录」的项目筛选下拉用。
-     * 只列真实出现过的项目：下拉里每一个选项都筛得出东西，不会让人选完看到一片空。
-     * 不按状态过滤 —— 归档项目的历史日报仍然要能查。
+     * 记录区「项目」筛选的候选项：我参与的项目（进行中）∪ 我写过的项目（含已归档），各带份数。
+     *
+     * 早先只列"我写过记录的项目"，结果是：时间线上明明挂着 3 个项目，下拉里只有一个 ——
+     * 剩下两个不是不存在，只是还没往里写过日报。筛选器的职责是"让我按项目切",
+     * 不是"只列有结果的项目"，选项少到只剩一项时，人会以为数据丢了。
+     *
+     * 反过来也不能只列"我参与的"：项目归档后不在参与关系里出现（时间线也不画），
+     * 但它在 daily_report / weekly_report 里的历史记录还在，必须还能查。
+     * 所以取并集，并让调用方把「已归档」标在选项文字上 —— 归档项目为什么会出现在
+     * 下拉里却不在时间线上，一眼就能对上。
+     *
+     * 排序：写得多在前，其次进行中优先于归档，最后按名字，保证下拉顺序稳定。
      */
-    public List<Project> listReportedBy(long userId) {
-        return queryList(BASE_SELECT
-                + "WHERE p.id IN (SELECT project_id FROM daily_report WHERE user_id = ? AND project_id IS NOT NULL "
-                + "UNION SELECT project_id FROM weekly_report WHERE user_id = ? AND project_id IS NOT NULL) "
-                + "ORDER BY p.project_name",
-                this::map, Long.valueOf(userId), Long.valueOf(userId));
+    public List<ProjectOption> listFilterOptions(long userId) {
+        String countExpr = "(SELECT COUNT(*) FROM daily_report r WHERE r.project_id = p.id AND r.user_id = ?) "
+                + "+ (SELECT COUNT(*) FROM weekly_report w WHERE w.project_id = p.id AND w.user_id = ?)";
+        return queryList("SELECT p.id, p.project_name, p.status, " + countExpr + " AS cnt FROM project p "
+                + "WHERE (p.status = 0 AND (p.leader_id = ? OR EXISTS (SELECT 1 FROM project_member m "
+                + "        WHERE m.project_id = p.id AND m.user_id = ?))) "
+                + "   OR EXISTS (SELECT 1 FROM daily_report r WHERE r.project_id = p.id AND r.user_id = ?) "
+                + "   OR EXISTS (SELECT 1 FROM weekly_report w WHERE w.project_id = p.id AND w.user_id = ?) "
+                + "ORDER BY cnt DESC, p.status, p.project_name",
+                rs -> new ProjectOption(rs.getLong("id"), rs.getString("project_name"),
+                        rs.getInt("status") != 0, rs.getInt("cnt")),
+                Long.valueOf(userId), Long.valueOf(userId), Long.valueOf(userId),
+                Long.valueOf(userId), Long.valueOf(userId), Long.valueOf(userId));
     }
 
     /** 项目成员姓名，时间轴卡片的悬浮说明用（列表页不展示，避免一屏塞太多字）。 */

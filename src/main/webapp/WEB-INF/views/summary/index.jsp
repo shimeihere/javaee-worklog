@@ -81,9 +81,7 @@
                                     name="projectId" aria-label="项目" onchange="this.form.submit()">
                                 <option value="">全部项目</option>
                                 <c:forEach var="p" items="${projects}">
-                                    <option value="${p.id}" ${projectFilter == p.id ? 'selected' : ''}>
-                                        <c:out value="${p.projectName}"/>
-                                    </option>
+                                    <option value="${p.id}" ${projectFilter == p.id ? 'selected' : ''}><c:out value="${p.projectName}"/><c:if test="${p.status != 0}">（已归档）</c:if></option>
                                 </c:forEach>
                             </select>
                             <svg class="el-select__arrow i" aria-hidden="true"><use href="#i-down"/></svg>
