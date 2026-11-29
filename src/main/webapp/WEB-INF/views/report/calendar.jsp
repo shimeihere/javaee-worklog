@@ -6,84 +6,75 @@
 <c:set var="activeMenu" value="calendar"/>
 <%@ include file="/WEB-INF/views/common/head.jspf" %>
 
-<div class="kpi-grid">
-    <div class="kpi">
-        <div class="kpi-label">本月已提交</div>
-        <div class="kpi-value">${submitted}<small>/ ${workdays} 天</small></div>
-        <div class="kpi-foot">工作日口径，周末不计</div>
-    </div>
-    <div class="kpi">
-        <div class="kpi-label">提交率</div>
-        <div class="kpi-value">${rate}<small>%</small></div>
-        <div class="kpi-foot">与工作台、汇总中心口径一致</div>
-    </div>
-    <div class="kpi">
-        <div class="kpi-label">逾期未填</div>
-        <div class="kpi-value">${overdue}<small>天</small></div>
-        <div class="kpi-foot">工作日 + 已过去 + 无提交记录</div>
-    </div>
-    <div class="kpi">
-        <div class="kpi-label">本月工时</div>
-        <div class="kpi-value"><fmt:formatNumber value="${hours}" pattern="0.0"/><small>h</small></div>
-        <div class="kpi-foot">包含草稿</div>
-    </div>
-</div>
-
-<div class="card" style="margin-top:16px">
-    <div class="toolbar">
-        <div class="filters">
-            <a class="btn btn-ghost btn-sm" href="${ctx}/report/calendar?month=${prevMonth}">← 上一月</a>
-            <div class="card-title" style="margin:0 6px">${monthText}</div>
-            <a class="btn btn-ghost btn-sm" href="${ctx}/report/calendar?month=${nextMonth}">下一月 →</a>
+<div class="pg-daily">
+    <div class="cal-kpis">
+        <div class="cal-kpi">
+            <div class="cal-kpi__label">本月已提交</div>
+            <div class="cal-kpi__value">${submitted}<small>/ ${workdays} 天</small></div>
+            <div class="cal-kpi__hint">工作日口径，周末不计</div>
         </div>
-        <div class="legend">
-            <span><i class="l-sub"></i>已提交</span>
-            <span><i class="l-draft"></i>草稿</span>
-            <span><i class="l-over"></i>逾期未填</span>
+        <div class="cal-kpi">
+            <div class="cal-kpi__label">提交率</div>
+            <div class="cal-kpi__value">${rate}<small>%</small></div>
+            <div class="cal-kpi__hint">与工作台、汇总中心口径一致</div>
+        </div>
+        <div class="cal-kpi">
+            <div class="cal-kpi__label">逾期未填</div>
+            <div class="cal-kpi__value">${overdue}<small>天</small></div>
+            <div class="cal-kpi__hint">工作日 + 已过去 + 无提交记录</div>
+        </div>
+        <div class="cal-kpi">
+            <div class="cal-kpi__label">本月工时</div>
+            <div class="cal-kpi__value"><fmt:formatNumber value="${hours}" pattern="0.0"/><small>h</small></div>
+            <div class="cal-kpi__hint">包含草稿</div>
         </div>
     </div>
 
     <div class="cal">
-        <div class="cal-dow">周一</div>
-        <div class="cal-dow">周二</div>
-        <div class="cal-dow">周三</div>
-        <div class="cal-dow">周四</div>
-        <div class="cal-dow">周五</div>
-        <div class="cal-dow">周六</div>
-        <div class="cal-dow">周日</div>
+        <header class="cal__head">
+            <div class="cal__nav">
+                <a class="cal__nav-btn" href="${ctx}/report/calendar?month=${prevMonth}" title="上一月">←</a>
+                <div class="cal__title">${monthText}</div>
+                <a class="cal__nav-btn" href="${ctx}/report/calendar?month=${nextMonth}" title="下一月">→</a>
+            </div>
+            <a class="cal__today" href="${ctx}/report/edit">写今天的日报</a>
+        </header>
 
-        <c:forEach var="d" items="${cells}">
-            <c:choose>
-                <c:when test="${not d.inMonth}">
-                    <div class="cal-cell is-blank"></div>
-                </c:when>
-                <c:otherwise>
-                    <c:set var="cls" value=""/>
-                    <c:choose>
-                        <c:when test="${d.status == 1}"><c:set var="cls" value="is-submitted"/></c:when>
-                        <c:when test="${d.status == 2}"><c:set var="cls" value="is-draft"/></c:when>
-                        <c:when test="${d.status == 3}"><c:set var="cls" value="is-overdue"/></c:when>
-                        <c:when test="${d.status == 4}"><c:set var="cls" value="is-future"/></c:when>
-                    </c:choose>
-                    <c:choose>
-                        <c:when test="${d.status == 4}">
-                            <div class="cal-cell ${cls}">
-                                <div class="d">${d.day}</div>
-                                <div class="s">—</div>
-                                <div class="h"></div>
-                            </div>
-                        </c:when>
-                        <c:otherwise>
-                            <a class="cal-cell ${cls}" href="${ctx}/report/edit?date=${d.dateText}" style="text-decoration:none;color:inherit">
-                                <div class="d">${d.day}</div>
-                                <div class="s">${d.statusLabel}</div>
-                                <div class="h">${d.hoursText}<c:if test="${not empty d.hoursText}">h</c:if></div>
-                            </a>
-                        </c:otherwise>
-                    </c:choose>
-                </c:otherwise>
-            </c:choose>
-        </c:forEach>
+        <div class="cal__week">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+
+        <div class="cal__grid">
+            <c:forEach var="d" items="${cells}">
+                <c:choose>
+                    <c:when test="${not d.inMonth}">
+                        <span class="cal__blank"></span>
+                    </c:when>
+                    <c:when test="${d.future}">
+                        <span class="cell is-future ${d.workday ? '' : 'is-weekend'}">
+                            <span class="cell__num">${d.day}</span>
+                            <span class="cell__dots"><i class="dot dot--none"></i></span>
+                        </span>
+                    </c:when>
+                    <c:otherwise>
+                        <a class="cell ${d.today ? 'is-today' : ''} ${d.workday ? '' : 'is-weekend'}"
+                           href="${ctx}/report/edit?date=${d.dateText}"
+                           title="${d.dateText} ${d.statusLabel}">
+                            <span class="cell__num">${d.day}</span>
+                            <span class="cell__dots"><i class="dot dot--${d.dotType}"></i></span>
+                        </a>
+                    </c:otherwise>
+                </c:choose>
+            </c:forEach>
+        </div>
+
+        <footer class="cal__legend">
+            <span class="legend__item"><i class="dot dot--done"></i>已提交</span>
+            <span class="legend__item"><i class="dot dot--draft"></i>草稿</span>
+            <span class="legend__item"><i class="dot dot--overdue"></i>逾期未填</span>
+            <span class="legend__item"><i class="dot dot--none"></i>未填</span>
+            <span class="legend__stat">本月 ${monthText} · 已提交 ${submitted}/${workdays} 个工作日 · 逾期 ${overdue} 天</span>
+        </footer>
     </div>
 </div>
 

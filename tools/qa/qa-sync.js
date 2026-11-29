@@ -55,8 +55,14 @@ const find = (lines, kw) => lines.filter(l => l.includes(kw));
   ok('提交前 高管看到 6 人 / 60%', find(bw, '人提交').some(l => l.includes('6 人提交')) && find(bw, '提交率').some(l => l.includes('60')), find(bw, '人提交').join());
   ok('提交前 李悦的未交名单里有王帆', q("SELECT COUNT(*) FROM daily_report r JOIN sys_user u ON u.id=r.user_id WHERE u.username='wangfan' AND r.report_date=CURDATE() AND r.status=1") === '0');
 
+  // 区间只有一天且那天是周末时，应提交工作日 = 0，分母为 0 是正确口径，不算失败
+  const dow = Number(q("SELECT DAYOFWEEK(CURDATE())"));
+  const weekend = dow === 1 || dow === 7;
+  const expectBefore = weekend ? '0 / 0' : '0 / 1';
+
   const smBefore = (await req(li.j, `/summary?dim=user&from=${D}&to=${D}`)).body;
-  ok('提交前 汇总(按人,今天) 王帆 0/1', /王帆[\s\S]{0,80}?0 \/ 1/.test(strip(smBefore).join(' ')) || /0 \/ 1/.test(smBefore));
+  ok(`提交前 汇总(按人,今天) 王帆 ${expectBefore}`,
+    new RegExp('王帆[\\s\\S]{0,80}?' + expectBefore.replace('/', '\\/')).test(strip(smBefore).join(' ')));
 
   // 2. 王帆提交
   const wf = await login('wangfan', '123456');
@@ -75,7 +81,9 @@ const find = (lines, kw) => lines.filter(l => l.includes(kw));
   ok('提交后 高管 7 人 / 70%', find(bw, '人提交').some(l => l.includes('7 人提交')) && find(bw, '提交率').some(l => l.includes('70')), find(bw, '人提交').join(' / '));
 
   const smAfter = strip((await req(li.j, `/summary?dim=user&from=${D}&to=${D}`)).body).join(' ');
-  ok('提交后 汇总(按人,今天) 王帆 1/1 100%', /王帆[\s\S]{0,60}?1 \/ 1[\s\S]{0,20}?100%/.test(smAfter), (smAfter.match(/王帆[^王]{0,60}/) || [''])[0]);
+  const reAfter = weekend ? /王帆[\s\S]{0,60}?1 \/ 0/ : /王帆[\s\S]{0,60}?1 \/ 1[\s\S]{0,20}?100%/;
+  ok(`提交后 汇总(按人,今天) 王帆 ${weekend ? '1 / 0（周末无应提交）' : '1 / 1 100%'}`,
+    reAfter.test(smAfter), (smAfter.match(/王帆[^王]{0,60}/) || [''])[0]);
 
   const bd = strip((await req(bo.j, '/board?range=week')).body).join(' ');
   ok('高管看板能查到技术中心的提交率', /技术中心/.test(bd), '');

@@ -74,6 +74,10 @@ public class ReportCalendarServlet extends BaseServlet {
             cell.setDateText(d.toString());
             DailyReport r = byDate.get(d.toString());
             boolean workday = DateUtils.isWorkday(d);
+            // 视图层要按「今天 / 周末 / 未来」上不同的样式，统一在这里算好，JSP 里不再写判断逻辑
+            cell.setToday(d.isEqual(today));
+            cell.setWorkday(workday);
+            cell.setFuture(d.isAfter(today));
             // 应提交口径：只算"已经过去的工作日（含今天）"，未来的日子不该算逾期
             if (workday && !d.isAfter(today)) {
                 workdays++;

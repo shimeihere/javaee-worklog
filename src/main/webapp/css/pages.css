@@ -918,6 +918,49 @@ width: 100%;
   line-height: 1.6;
 }
 
+/* 日历页顶部的四个数字：沿用卡片语言，但不复用 .pg-workbench .kpi（那是可点击入口的样式） */
+.pg-daily .cal-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.pg-daily .cal-kpi {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--wl-card);
+  box-shadow:
+    0 0 0 1px rgba(63, 74, 90, 0.05),
+    0 14px 32px -26px rgba(63, 74, 90, 0.5);
+}
+.pg-daily .cal-kpi__label {
+  color: rgba(40, 38, 36, 0.45);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+.pg-daily .cal-kpi__value {
+  margin-top: 6px;
+  color: var(--wl-text);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.pg-daily .cal-kpi__value small {
+  margin-left: 4px;
+  color: rgba(40, 38, 36, 0.4);
+  font-size: 11px;
+  font-weight: 400;
+}
+.pg-daily .cal-kpi__hint {
+  margin-top: 6px;
+  color: rgba(40, 38, 36, 0.38);
+  font-size: 11px;
+}
+@media (max-width: 900px) {
+  .pg-daily .cal-kpis { grid-template-columns: repeat(2, 1fr); }
+}
+
 /* ---------- daily : ReportCalendar.vue ---------- */
 .pg-daily .cal {
 padding: 18px 18px 14px;
