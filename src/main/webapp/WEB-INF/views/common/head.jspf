@@ -152,6 +152,12 @@
                     <span class="nav-item__icon"><svg class="i"><use href="#i-edit"/></svg></span>
                     <span class="nav-item__label">日报填报</span>
                 </a>
+                <a class="nav-item ${activeMenu == 'records' ? 'is-active' : ''}"
+                   href="${ctx}/report/list" data-tip="日报记录">
+                    <span class="nav-item__bar"></span>
+                    <span class="nav-item__icon"><svg class="i"><use href="#i-calendar"/></svg></span>
+                    <span class="nav-item__label">日报记录</span>
+                </a>
                 <a class="nav-item ${activeMenu == 'weekly' ? 'is-active' : ''}"
                    href="${ctx}/weekly/edit" data-tip="周报填报">
                     <span class="nav-item__bar"></span>

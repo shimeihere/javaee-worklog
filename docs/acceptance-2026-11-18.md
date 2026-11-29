@@ -778,7 +778,17 @@ node tools/qa/qa-mine.js   ALL PASS
 当前 `pages.css` 里只有 `.pg-workbench .kpi-grid` 和 `.pg-daily .cal__grid` 这类带作用域的选择器，
 没有一个命中 —— 于是所有样式都没生效。
 
-### 19.3 改法
+### 19.3 更严重的问题：这个页面根本没有入口
+
+样式修好后用户仍然找不到它 —— 侧边栏只有「日报填报」，`/report/list` 与 `/report/calendar`
+在全站**没有任何导航入口**，只能手敲 URL。同类问题还有 `/report/list` 本身：它只在自己的
+筛选标签里互相链接。也就是说这两个页面在交付形态里等于不存在。
+
+改法：侧边栏「日报填报」下面加一项「日报记录」(`/report/list`)，列表页右上角原有
+「日历视图」按钮进 `/report/calendar`，两个页面的 `activeMenu` 统一为 `records`。
+从菜单 → 列表 → 日历这条链路现在能点通。
+
+### 19.4 样式为什么失效
 
 不新增一套设计语言，直接复用填报页（`report/edit.jsp`）已经在用的结构：
 
@@ -788,7 +798,7 @@ node tools/qa/qa-mine.js   ALL PASS
 | `ReportCalendarServlet` | 补 `setToday` / `setWorkday` / `setFuture`，日期判断从 JSP 收回服务端 |
 | `pages.css` | 新增 `.pg-daily .cal-kpis`（4 列，≤900px 转 2 列） |
 
-### 19.4 验证
+### 19.5 验证
 
 ```
 /report/calendar 200，.cell 30 个，computed display=flex / height=42px（不再是裸文本）
@@ -796,10 +806,11 @@ node tools/qa/qa-mine.js   ALL PASS
 qa-fix ALL PASS、qa-mine ALL PASS、qa-sync 15/15
 ```
 
-### 19.5 截图口径（两个会话必须一致）
+### 19.6 截图口径（两个会话必须一致）
 
-- `screenshots/` 里 01/03/04/05/09/11/12/13 是 11-14 拍的旧 UI，已全部按当前版本重拍；
-  README 首屏用的正是 01，不重拍就是"图与系统不是一套"。
+- 菜单加了「日报记录」，**所有带侧边栏的图都少一项** —— 已全部按当前版本重拍（01~16，除登录页）。
+- 8 份实验报告 docx 里内嵌的是这些图的副本：按「旧图指纹 → 新图」逐张替换进 docx，
+  正文一个字没动，替换后 8 份 zip 校验 OK。
 - 00/02/06/08/10/14 不动：这 6 张是 8 份实验报告 docx 的内嵌图来源，重拍会让 docx 与仓库文件对不上。
 - `exp*.png` 是实验报告插图（已内嵌进 docx），进 `.gitignore`，不随代码仓库发布。
 - `15-员工-工作台状态视图.png` 改名 `16-`，原来和 `15-员工-我的看板.png` 撞编号。

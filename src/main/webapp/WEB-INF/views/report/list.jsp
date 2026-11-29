@@ -2,9 +2,9 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
-<c:set var="pageTitle" value="日报填报"/>
+<c:set var="pageTitle" value="日报记录"/>
 <c:set var="pageSub" value="一天一份，草稿可随时继续，提交后锁定"/>
-<c:set var="activeMenu" value="report"/>
+<c:set var="activeMenu" value="records"/>
 <%@ include file="/WEB-INF/views/common/head.jspf" %>
 
 <c:choose>

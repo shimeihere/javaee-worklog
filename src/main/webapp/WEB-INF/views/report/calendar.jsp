@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="pageTitle" value="日报日历"/>
 <c:set var="pageSub" value="按天核对：哪天交了、哪天漏了，一目了然"/>
-<c:set var="activeMenu" value="calendar"/>
+<c:set var="activeMenu" value="records"/>
 <%@ include file="/WEB-INF/views/common/head.jspf" %>
 
 <div class="pg-daily">
