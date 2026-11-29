@@ -365,9 +365,15 @@
         <c:if test="${not empty reports or not empty weeklies}">
             <footer class="rp__legend">
                 <span>点一行展开正文</span>
-                <c:if test="${truncated}">
-                    <span class="rp__legend-warn">记录较多，只列出最近一部分，用「时间」缩小范围更准</span>
-                </c:if>
+                <div class="rp__legend-right">
+                    <c:if test="${truncated}">
+                        <span class="rp__legend-warn">记录较多，只列出最近一部分，用「时间」缩小范围更准</span>
+                    </c:if>
+                    <%-- 份数放在这里而不是筛选下拉里：下拉分不清日报和周报，
+                         切到周报页签会变成"（5 份）"配一条记录。这里按两个口径分开数 --%>
+                    <span class="rp__legend-total">${filtered ? '筛选后' : '共'}
+                        <b>${fn:length(reports)}</b> 份日报 · <b>${fn:length(weeklies)}</b> 份周报</span>
+                </div>
             </footer>
         </c:if>
     </section>

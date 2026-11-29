@@ -136,7 +136,7 @@ public class ProjectDao extends BaseDao {
     }
 
     /**
-     * 记录区「项目」筛选的候选项：我参与的项目（进行中）∪ 我写过的项目（含已归档），各带份数。
+     * 记录区「项目」筛选的候选项：我参与的项目（进行中）∪ 我写过的项目（含已归档）。
      *
      * 早先只列"我写过记录的项目"，结果是：时间线上明明挂着 3 个项目，下拉里只有一个 ——
      * 剩下两个不是不存在，只是还没往里写过日报。筛选器的职责是"让我按项目切",
@@ -147,21 +147,21 @@ public class ProjectDao extends BaseDao {
      * 所以取并集，并让调用方把「已归档」标在选项文字上 —— 归档项目为什么会出现在
      * 下拉里却不在时间线上，一眼就能对上。
      *
-     * 排序：写得多在前，其次进行中优先于归档，最后按名字，保证下拉顺序稳定。
+     * 不在选项里带份数：份数分不清日报和周报，切到周报页签就会出现
+     * "（5 份）"配一条记录。份数统一放在列表底部，按当前页签说清楚。
+     *
+     * 排序：进行中在前，其次按名字，保证下拉顺序稳定、可预期。
      */
     public List<ProjectOption> listFilterOptions(long userId) {
-        String countExpr = "(SELECT COUNT(*) FROM daily_report r WHERE r.project_id = p.id AND r.user_id = ?) "
-                + "+ (SELECT COUNT(*) FROM weekly_report w WHERE w.project_id = p.id AND w.user_id = ?)";
-        return queryList("SELECT p.id, p.project_name, p.status, " + countExpr + " AS cnt FROM project p "
+        return queryList("SELECT p.id, p.project_name, p.status FROM project p "
                 + "WHERE (p.status = 0 AND (p.leader_id = ? OR EXISTS (SELECT 1 FROM project_member m "
                 + "        WHERE m.project_id = p.id AND m.user_id = ?))) "
                 + "   OR EXISTS (SELECT 1 FROM daily_report r WHERE r.project_id = p.id AND r.user_id = ?) "
                 + "   OR EXISTS (SELECT 1 FROM weekly_report w WHERE w.project_id = p.id AND w.user_id = ?) "
-                + "ORDER BY cnt DESC, p.status, p.project_name",
+                + "ORDER BY p.status, p.project_name",
                 rs -> new ProjectOption(rs.getLong("id"), rs.getString("project_name"),
-                        rs.getInt("status") != 0, rs.getInt("cnt")),
-                Long.valueOf(userId), Long.valueOf(userId), Long.valueOf(userId),
-                Long.valueOf(userId), Long.valueOf(userId), Long.valueOf(userId));
+                        rs.getInt("status") != 0),
+                Long.valueOf(userId), Long.valueOf(userId), Long.valueOf(userId), Long.valueOf(userId));
     }
 
     /** 项目成员姓名，时间轴卡片的悬浮说明用（列表页不展示，避免一屏塞太多字）。 */
