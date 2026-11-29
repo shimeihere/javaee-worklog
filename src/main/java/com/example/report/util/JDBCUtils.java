@@ -31,6 +31,12 @@ public final class JDBCUtils {
             }
             Properties props = new Properties();
             props.load(in);
+            // 部署机可用 -Dworklog.db.password=实际密码 覆盖配置文件中的密码，
+            // 这样换环境不必改源码重新打包；属性不存在或为空时维持文件原值。
+            String passwordOverride = System.getProperty("worklog.db.password");
+            if (passwordOverride != null && !passwordOverride.trim().isEmpty()) {
+                props.setProperty("password", passwordOverride.trim());
+            }
             DATA_SOURCE = DruidDataSourceFactory.createDataSource(props);
         } catch (Exception e) {
             // 静态初始化失败必须立刻炸掉，否则后续拿到 null 数据源，报错点会漂移到业务层
