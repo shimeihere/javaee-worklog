@@ -50,6 +50,16 @@ public class ReportRow {
         return status == 1;
     }
 
+    /**
+     * 能不能自己撤回重填：已提交 + 落在本周（周一 ~ 周日）。
+     *
+     * 跨周的日报一旦允许随便撤回，上周已经进了汇总和催报名单的数据就会被追溯改掉，
+     * 所以窗口只开本周；确实要改，走管理员在审计页的「日报解锁」，那条路径会留痕。
+     */
+    public boolean isWithdrawable() {
+        return status == 1 && reportDate != null && DateUtils.inCurrentWeek(reportDate.toLocalDate());
+    }
+
     public String getStatusLabel() {
         return status == 1 ? "已提交" : "草稿";
     }

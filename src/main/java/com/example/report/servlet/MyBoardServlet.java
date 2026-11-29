@@ -72,6 +72,9 @@ public class MyBoardServlet extends BaseServlet {
         long userId = user.getId().longValue();
         req.setAttribute("dateText", Web.todayLabel());
         req.setAttribute("todayDate", DateUtils.today().toString());
+        // 撤回窗口（本周一 ~ 本周日）：跨周的日报只能查看，行内按钮置灰并说明原因
+        req.setAttribute("weekStart", DateUtils.mondayOf(DateUtils.today()).toString());
+        req.setAttribute("weekEnd", DateUtils.sundayOf(DateUtils.today()).toString());
 
         // ---------- 我的项目与时间线 ----------
         List<Project> mine = projectDao.listMine(userId);

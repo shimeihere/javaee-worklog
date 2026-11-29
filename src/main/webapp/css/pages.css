@@ -3884,6 +3884,16 @@ color: rgba(40, 38, 36, 0.4);
 .pg-mine .rp__act.is-quiet:hover {
 color: var(--wl-camel-deep);
 }
+/* 跨周已提交：按钮留着占位（位置不变，视线不用重新找），但不可点，
+   鼠标悬停给出原因。禁用态不隐藏，是因为"这里本来有个撤回"这件事本身是信息。 */
+.pg-mine .rp__act[disabled] {
+color: rgba(40, 38, 36, 0.26);
+  cursor: not-allowed;
+}
+.pg-mine .rp__act[disabled]:hover {
+text-decoration: none;
+  color: rgba(40, 38, 36, 0.26);
+}
 
 /* ---- 卡片底注：左边"怎么用"、右边"一共多少条"，业务数字不塞进筛选器 ---- */
 .pg-mine .rp__legend {

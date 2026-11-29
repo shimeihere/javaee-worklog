@@ -208,6 +208,15 @@
     </servlet-mapping>
 
     <servlet>
+        <servlet-name>SummaryUnlockServlet</servlet-name>
+        <servlet-class>com.example.report.servlet.SummaryUnlockServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SummaryUnlockServlet</servlet-name>
+        <url-pattern>/summary/unlock</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
         <servlet-name>BoardServlet</servlet-name>
         <servlet-class>com.example.report.servlet.BoardServlet</servlet-class>
     </servlet>

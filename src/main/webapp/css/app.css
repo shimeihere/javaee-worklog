@@ -651,6 +651,14 @@ body.sidebar-collapsed .i-fold { display: none; }
 
 .el-button:active { transform: scale(0.985); }
 
+/* 不可用：日报跨周后撤回按钮走这里。不隐藏、只降透明度，位置稳定，悬停有 title 说明原因 */
+.el-button:disabled,
+.el-button[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .el-button--primary {
   background: var(--wl-primary);
   border-color: var(--wl-primary);
@@ -2314,6 +2322,45 @@ body.wl-locked { overflow: hidden; }
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+/* 跨周日报的解锁行：一句原因 + 一个动作。
+   原因写在按钮左边，是因为"为什么我需要点它"比"能点什么"更难自己猜出来。 */
+.wx-card__acts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(122, 106, 147, 0.22);
+}
+
+.wx-card__act-hint {
+  color: rgba(40, 38, 36, 0.38);
+  font-size: 11.5px;
+}
+
+.wx-card__act {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #7A6A93;
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: color 0.24s var(--wl-ease);
+}
+
+.wx-card__act:hover {
+  color: #5D4E75;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wx-card__act[disabled] {
+  color: rgba(40, 38, 36, 0.26);
+  cursor: not-allowed;
+  text-decoration: none;
 }
 
 .wx-empty {

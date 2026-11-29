@@ -261,14 +261,23 @@
                                     <c:choose>
                                         <c:when test="${r.submitted}">
                                             <a class="rp__act" href="${ctx}/report/edit?id=${r.id}">查看</a>
-                                            <form class="rp__act-form" action="${ctx}/report/save" method="post"
-                                                  onsubmit="return confirm('撤回后状态变回草稿，确定吗？')">
-                                                <input type="hidden" name="_token" value="${sessionScope.formToken}">
-                                                <input type="hidden" name="action" value="withdraw">
-                                                <input type="hidden" name="id" value="${r.id}">
-                                                <input type="hidden" name="back" value="mine">
-                                                <button class="rp__act is-quiet" type="submit">撤回重填</button>
-                                            </form>
+                                            <c:choose>
+                                                <c:when test="${r.withdrawable}">
+                                                    <form class="rp__act-form" action="${ctx}/report/save" method="post"
+                                                          onsubmit="return confirm('撤回后状态变回草稿，确定吗？')">
+                                                        <input type="hidden" name="_token" value="${sessionScope.formToken}">
+                                                        <input type="hidden" name="action" value="withdraw">
+                                                        <input type="hidden" name="id" value="${r.id}">
+                                                        <input type="hidden" name="back" value="mine">
+                                                        <button class="rp__act is-quiet" type="submit">撤回重填</button>
+                                                    </form>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <%-- 跨周：上周的数据已进汇总与催报名单，不能再自己撤回 --%>
+                                                    <button class="rp__act is-quiet" type="button" disabled
+                                                            title="只能撤回本周（${weekStart} ~ ${weekEnd}）的日报，跨周修改请联系负责人解锁">撤回重填</button>
+                                                </c:otherwise>
+                                            </c:choose>
                                         </c:when>
                                         <c:otherwise>
                                             <a class="rp__act is-primary" href="${ctx}/report/edit?id=${r.id}">继续填写</a>

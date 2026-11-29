@@ -96,7 +96,14 @@
                         <span class="badge badge--${stateKey}">${stateLabel}</span>
                     </div>
                     <c:if test="${readonly}">
-                        <span class="panel__note">已提交的日报为只读，撤回后可重新编辑</span>
+                        <c:choose>
+                            <c:when test="${canWithdraw}">
+                                <span class="panel__note">已提交的日报为只读，撤回后可重新编辑</span>
+                            </c:when>
+                            <c:otherwise>
+                                <span class="panel__note">本周（${weekStart} ~ ${weekEnd}）之外已提交的日报只可查看，要改请联系负责人解锁</span>
+                            </c:otherwise>
+                        </c:choose>
                     </c:if>
                 </header>
 
@@ -169,9 +176,13 @@
 
                     <footer class="panel__foot">
                         <c:choose>
-                            <c:when test="${readonly}">
+                            <c:when test="${readonly and canWithdraw}">
                                 <button class="el-button btn--withdraw" type="submit"
                                         name="action" value="withdraw">撤回重填</button>
+                            </c:when>
+                            <c:when test="${readonly}">
+                                <button class="el-button btn--withdraw" type="button" disabled
+                                        title="只能撤回本周（${weekStart} ~ ${weekEnd}）内的日报，跨周修改请联系负责人解锁">撤回重填</button>
                             </c:when>
                             <c:otherwise>
                                 <button class="el-button" type="submit" name="action" value="save">保存草稿</button>

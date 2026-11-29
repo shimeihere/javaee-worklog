@@ -951,3 +951,75 @@ node tools/qa/qa-daily.js   全项符合预期（跑完已把王帆的日报还�
 
 截图：`15-员工-我的看板.png` 重拍（5 号项目此刻是归档状态，时间线只剩 3 张卡）；
 8 份实验报告里内嵌的这张图按指纹替换，并按 1440×1205 修正 `wp:extent` 高度。
+
+---
+
+## 22. 日报撤回加上时间窗：本周可撤，跨周由负责人放行（11-29）
+
+### 22.1 动机
+
+原来的撤回只判状态：`UPDATE daily_report SET status=0 WHERE id=? AND user_id=? AND status=1`，
+没有日期条件。"已提交"是一把锁，但这把锁本人随时能自己打开 —— 于是上周、上上周的日报
+都能被撤回来改完再提交。
+
+问题不在权限，在**口径**：`countSubmittedInRange` / `sumHoursInRange` 是实时 COUNT/SUM，
+周三把上周五那条改成 8h 再提交，上周的提交率和工时就跟着变；负责人当时看到的数字
+"不是那个数"了，催报消息却还挂在那里；而 `sys_audit_log` 只记管理动作，日报的撤回/改稿
+一条不写，事后查不到谁改了哪天。
+
+### 22.2 规则
+
+- **窗口 = 自然周（周一 00:00 ~ 周日 23:59）**，不是"提交后 N 天"。统计口径按周切，窗口就按周切。
+- 窗口内：本人可以撤回、重填、重新提交，行为不变。
+- 窗口外：本人只能查看；要改由**部门负责人**放行一次。
+- 放行后：记录退回草稿、写 `UNLOCK_REPORT` 审计、给本人发一条站内信。
+
+### 22.3 为什么是负责人，不是管理员
+
+日报的读者是负责人：他在汇总中心看本部门填报、在消息中心催没交的人，
+"这个人上周的记录要不要让他改"是业务判断。管理员管账号、部门、项目、审计，
+不介入业务数据的时效判断 —— 所以主入口在 `/summary` 下钻明细里，
+`/admin/audit` 只保留一个兜底入口（负责人本人是当事人、跨部门、负责人不在）。
+
+两个入口共用 `util/ReportUnlock`，权限范围各自判（负责人限本部门、管理员不限），
+业务与留痕只有一份实现，不会在口径上分叉。
+
+高管能看全公司明细，但拿不到放行权：明细页的按钮用
+`${not report.withdrawable and sessionScope.loginUser.deptLeader}` 渲染，
+`/summary/unlock` 里再挡一层 `!user.isDeptLeader()` → 403。
+
+### 22.4 代码落点
+
+```
+util/DateUtils.java            + inCurrentWeek(LocalDate)
+util/ReportUnlock.java         新增：校验 → withdraw → 审计 → 站内信，返回 msg 码
+servlet/report/ReportSaveServlet     撤回分支先过窗口，窗口外 302 msg=weeklocked
+servlet/SummaryUnlockServlet   新增 /summary/unlock（POST，仅负责人，限本部门）
+servlet/admin/AdminAuditServlet      改写：兜底入口，复用 ReportUnlock
+dto/ReportRow.java             + isWithdrawable()，列表行据此渲染按钮或置灰
+dto/AuditRow.java              + UNLOCK_REPORT → 「解锁日报」
+views/mine/index.jsp           跨周行按钮置灰（保留位置，title 说明原因）
+views/report/edit.jsp          只读页按 canWithdraw 分两种提示
+views/summary/_detail.jsp      跨周卡片底部「已过本周，本人只能查看 + 解锁修改」
+views/admin/audit.jsp          兜底解锁表单
+views/common/flash.jspf        + weeklocked / unlocked / unlock_* / expired
+```
+
+### 22.5 用例与验证
+
+```
+1c 员工撤回 11-18（跨周）      302 msg=weeklocked，库里 status 仍是 1
+2a 员工撤回 11-28（本周）      302 msg=withdrawn，变草稿
+2b 改完重新提交                302 msg=submitted
+3  负责人明细出现解锁入口       data-unlock 命中
+3b 负责人解锁本部门 11-19      200 unlocked，status → 0，审计 +1，站内信 +1
+3d 负责人解锁本周记录          200 unlock_week（不该放行的也不放行）
+4  负责人解锁外部门成员         403 noperm
+5b 管理员兜底解锁              302 msg=unlocked
+6  员工端                      草稿区出现该记录；消息中心收到「日报已解锁」
+7  高管明细                    不渲染解锁按钮（服务端也 403）
+```
+
+跑完按 id 精确还原：删测试日报 49~52、删本次新增审计与站内信，
+11-28 那条被用例改写过的正文按 `sql/init.sql` 的种子文本改回，`updated_at` 复位为 `created_at`。
+库里最终 45 份日报 / 9 条审计 / 13 条消息，与测试前一致（未重灌 init.sql）。

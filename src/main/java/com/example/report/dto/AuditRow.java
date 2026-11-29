@@ -46,6 +46,9 @@ public class AuditRow {
         if (action.startsWith("ENABLE")) {
             return "启用";
         }
+        if (action.startsWith("UNLOCK")) {
+            return "解锁日报";
+        }
         return action;
     }
 

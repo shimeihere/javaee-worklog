@@ -71,6 +71,16 @@
                                 <span class="wx-card__hours">${report.hoursText} h</span>
                             </div>
                             <p class="wx-card__text"><c:out value="${report.content}"/></p>
+                            <%-- 跨周的记录本人已不能撤回，由负责人在这里放行一次；本周内的不需要这个入口。
+                                 高管能看全公司明细，但放行权不在他手上，所以按钮只给负责人。 --%>
+                            <c:if test="${not report.withdrawable and sessionScope.loginUser.deptLeader}">
+                                <div class="wx-card__acts">
+                                    <span class="wx-card__act-hint">已过本周，本人只能查看</span>
+                                    <button type="button" class="wx-card__act"
+                                            data-unlock="${report.id}"
+                                            data-token="${sessionScope.formToken}">解锁修改</button>
+                                </div>
+                            </c:if>
                         </article>
                     </c:forEach>
                 </c:otherwise>

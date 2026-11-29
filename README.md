@@ -69,7 +69,7 @@ $CATALINA_HOME/bin/startup.sh
 |---|---|---|
 | 登录 / 申请账号 | `/login` `/apply` | session 登录；禁用账号在登录处即被拒；无账号可提交申请单 |
 | 工作台 | `/workbench` | 四角色四种内容：员工看待办、负责人看本部门未交名单、高管看全公司概览、管理员看系统状态 |
-| 日报 | `/report/edit` `/report/calendar` | 草稿 → 提交 → 撤回；一人一天一份；月历网格自己算，圆点区分已提交 / 草稿 / 逾期 |
+| 日报 | `/report/edit` `/report/calendar` | 草稿 → 提交 → 撤回（只有本周内的能自己撤；跨周由负责人在汇总下钻里解锁，解锁写审计）；一人一天一份；月历网格自己算，圆点区分已提交 / 草稿 / 逾期 |
 | 周报 | `/weekly/*` | 一周一份，`start_date` 恒为该周周一 |
 | 汇总中心 | `/summary` | 按人 / 部门 / 项目 / 日聚合，区间 + 关键字 + 下钻 + CSV 导出（带 BOM） |
 | 数据看板 | `/board` | 趋势折线、部门柱、项目环形、工时排行，全是服务端算好的内联 SVG |
@@ -77,7 +77,7 @@ $CATALINA_HOME/bin/startup.sh
 | 消息中心 | `/message` | 催报与通知；负责人在「今日未交」里一键催，同一天不重复打扰 |
 | 系统管理 | `/admin/*` | 四张表 CRUD、账号禁用/启用、批量建号、花名册、操作审计 |
 
-**技术栈**：JSP + JSTL + 手写 CSS；27 个 `HttpServlet` 全在 `web.xml` 注册；原生 JDBC + Druid 连接池；外置 Tomcat 9 打 war。`pom.xml` 只有 5 个依赖进 `WEB-INF/lib`，`servlet-api` 是 `provided`（否则与容器类冲突）。
+**技术栈**：JSP + JSTL + 手写 CSS；28 个 `HttpServlet` 全在 `web.xml` 注册；原生 JDBC + Druid 连接池；外置 Tomcat 9 打 war。`pom.xml` 只有 5 个依赖进 `WEB-INF/lib`，`servlet-api` 是 `provided`（否则与容器类冲突）。
 
 ---
 
@@ -102,6 +102,8 @@ $CATALINA_HOME/bin/startup.sh
 `/board` 看**组织**（提交率、排行、横向比较），`/mine` 看**自己**（我的项目还剩几天、我的日报）。员工没有组织级权限，但项目进度本就该他自己看得见，所以单开一页只读自己的数据，而不是把 `/board` 放给员工。
 
 **账号禁用 / 启用随时可做、立刻生效**：列表行内直接点，`status=1` 后下次登录进不去，不用重启、不用清 session；再点启用即恢复，历史数据一条不动；两次操作都进审计（`DISABLE_USER` / `ENABLE_USER`）；自己的账号没有这个入口，后端也挡一层，防止把最后一个管理员锁在门外。被禁用的账号立即退出「应提交」分母，不拖累部门提交率 —— 这是离职场景该用禁用而不是删除的原因。
+
+**日报的撤回窗口是本周（周一 ~ 周日）**。跨周的记录已经进过汇总、催报名单和月报，本人不能再撤 —— 否则"上周提交率"这类已经发布过的数字可以被追溯改写。确实要改，由**部门负责人**在「汇总中心 → 下钻明细」里点「解锁修改」放行一次：记录退回草稿、写一条 `UNLOCK_REPORT` 审计、给本人发一条站内信。管理员的 `/admin/audit` 里有一个同功能的兜底入口，只用于负责人本人就是当事人、跨部门、负责人不在这类够不着的情况；两条路径共用同一份实现（`util/ReportUnlock`），所以审计明细与通知完全一致。高管能看全公司明细，但没有放行权 —— 他看的是结果，不是过程。
 
 ---
 
@@ -200,14 +202,14 @@ Worklog/
    │  ├─ entity/ dto/           # 实体 + 视图数据（*Row / CalendarDay / TimelineNode）
    │  ├─ dao/                   # BaseDao（ThreadLocal 事务）+ 各表 Dao + StatsDao
    │  ├─ filter/                # EncodingFilter / AuthFilter / FormTokenFilter
-   │  ├─ servlet/               # 27 个 Servlet，按模块分包
+   │  ├─ servlet/               # 28 个 Servlet，按模块分包
    │  └─ util/                  # JDBCUtils / DateUtils / Web / RoleRouter / CalendarBuilder / Rhythm
    ├─ resources/               # druid.properties（连接配置）+ druid.properties.template（部署模板）
    └─ webapp/
       ├─ login.jsp  apply.jsp
       ├─ css/  js/  fonts/      # 全站手写样式、本地 echarts、离线字体
       └─ WEB-INF/
-         ├─ web.xml             # 3 个过滤器 + 27 个 Servlet + 错误页 + jsp-config
+         ├─ web.xml             # 3 个过滤器 + 28 个 Servlet + 错误页 + jsp-config
          └─ views/              # workbench/ mine/ report/ weekly/ summary/ board/ message/ profile/ admin/
 ```
 
@@ -254,3 +256,4 @@ node tools/qa/qa-daily.js   # 日报全状态流转
 4. **看板每次请求都扫表聚合**，数据量大要改成按日预聚合的统计表。
 5. **CSRF 只有一次性表单令牌**。覆盖了重复提交这条主要风险，没有独立的 CSRF token 校验。
 6. **时间轴节点是推挤排布，不是严格等比**，优先保证卡片可读（见「实现点 5」）。
+7. **跨周改日报要人工放行**。窗口按自然周切（周一切），不是"提交后 N 天"；周五的日报到周一就出了窗口。这是刻意的：统计口径按周算，窗口也就按周切。放行只有负责人和管理员两个入口，都写审计，员工端看到的只是"联系负责人"。

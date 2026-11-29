@@ -60,4 +60,14 @@ async function submit(j, over = {}) {
   // 撤回后应回到草稿：草稿行才有「继续填写」
   const after = await req(j, '/mine?st=draft');
   console.log('I 撤回后是草稿    ', /继续填写/.test(after.body) ? '是' : '否');
+
+  // 跨周撤回：上周那条（F 写进去的）不该能被自己撤回
+  const lastWeekPage = await req(j, '/report/edit?date=' + LAST_WEEK);
+  const lastId = /name="id"\s+value="(\d+)"/.exec(lastWeekPage.body)?.[1];
+  console.log('J 上周记录 id     ', lastId || '没取到');
+  console.log('K 跨周撤回        ', lastId
+    ? JSON.stringify(await req(j, '/report/save', 'POST', Q({ _token: token(lastWeekPage.body), action: 'withdraw', id: lastId })))
+    : '跳过', '← 期望 302 msg=weeklocked');
+  const stillDone = await req(j, '/report/edit?date=' + LAST_WEEK);
+  console.log('L 跨周仍是已提交  ', /已提交/.test(stillDone.body) ? '是' : '否');
 })();

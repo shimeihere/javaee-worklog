@@ -40,6 +40,14 @@ public final class ReportFormSupport {
         req.setAttribute("stateKey", state == 1 ? "done" : (state == 0 ? "draft" : "empty"));
         req.setAttribute("stateLabel", state == 1 ? "已提交" : (state == 0 ? "草稿" : "未填写"));
 
+        // 撤回窗口：本周一 ~ 本周日。跨周已提交的日报只给「查看」，要改得管理员解锁。
+        LocalDate weekStart = DateUtils.mondayOf(today);
+        LocalDate weekEnd = DateUtils.sundayOf(today);
+        req.setAttribute("weekStart", weekStart.toString());
+        req.setAttribute("weekEnd", weekEnd.toString());
+        req.setAttribute("canWithdraw", Boolean.valueOf(state == 1
+                && !date.isBefore(weekStart) && !date.isAfter(weekEnd)));
+
         // 表单初值：有记录就用记录里的，没有就留空
         req.setAttribute("projectIdValue", report == null ? null : report.getProjectId());
         req.setAttribute("doneValue", report == null ? "" : report.getContentDone());

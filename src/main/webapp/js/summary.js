@@ -229,6 +229,40 @@
     loadDetail(true);
   }
 
+  /**
+   * 跨周日报解锁：负责人对自己部门成员的旧日报放行一次。
+   * 成功后整页刷新 —— 汇总的份数会少一份（那条退回草稿）、一次性令牌也会换新，
+   * 留在原页面继续操作反而会拿到过期令牌。
+   */
+  function unlock(btn) {
+    if (!window.confirm('解锁后这份日报会变回草稿，本人可重新编辑提交；本次放行记入审计。确定吗？')) {
+      return;
+    }
+    var body = '_token=' + encodeURIComponent(btn.getAttribute('data-token') || '')
+      + '&id=' + encodeURIComponent(btn.getAttribute('data-unlock'));
+    btn.disabled = true;
+
+    fetch(API + '/unlock', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: body,
+      credentials: 'same-origin'
+    }).then(function (res) {
+      return res.text();
+    }).then(function (code) {
+      var known = {
+        unlocked: 1, unlock_none: 1, unlock_draft: 1,
+        unlock_week: 1, unlock_fail: 1, noperm: 1
+      };
+      var url = location.pathname + location.search;
+      location.href = url + (url.indexOf('?') >= 0 ? '&' : '?')
+        + 'msg=' + (known[code] ? code : 'expired');
+    }).catch(function () {
+      btn.disabled = false;
+      warn('网络异常，解锁没有提交成功');
+    });
+  }
+
   /* ---------------- 事件：全部走委托，片段换掉也不用重绑 ---------------- */
 
   document.addEventListener('click', function (event) {
@@ -247,6 +281,14 @@
     if (node) {
       event.preventDefault();
       openDetail(node.getAttribute('data-user'), 'daily');
+      return;
+    }
+
+    /* 2.5 明细里的「解锁修改」：跨周后的日报，负责人才放行 */
+    node = closest(event.target, '[data-unlock]');
+    if (node) {
+      event.preventDefault();
+      unlock(node);
       return;
     }
 

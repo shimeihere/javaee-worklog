@@ -8,6 +8,37 @@
 
 <%@ include file="/WEB-INF/views/admin/_settings_open.jspf" %>
 
+<c:choose>
+    <c:when test="${param.msg == 'unlocked'}"><div class="alert alert-ok">日报已解锁为草稿，已通知本人重新提交，本次放行记入下方日志。</div></c:when>
+    <c:when test="${param.msg == 'unlock_none'}"><div class="alert alert-error">没找到这个人这一天的日报，先确认账号和日期。</div></c:when>
+    <c:when test="${param.msg == 'unlock_draft'}"><div class="alert alert-error">这条已经是草稿，员工自己就能改，不用解锁。</div></c:when>
+    <c:when test="${param.msg == 'unlock_week'}"><div class="alert alert-error">本周内的日报员工自己可以撤回，不必由管理员放行。</div></c:when>
+    <c:when test="${param.msg == 'unlock_fail'}"><div class="alert alert-error">解锁失败：状态已被改变，刷新后再试。</div></c:when>
+    <c:when test="${param.msg == 'err_param'}"><div class="alert alert-error">请选择员工和日期。</div></c:when>
+</c:choose>
+
+<div class="card" style="padding:16px 20px;margin-bottom:16px">
+    <div class="toolbar" style="margin-bottom:0">
+        <div class="filters">
+            <span class="hint" style="margin:0">跨周日报解锁（兜底）</span>
+            <form class="rp__act-form" action="${ctx}/admin/audit" method="post"
+                  onsubmit="return confirm('解锁后该日报变回草稿，本人可重新编辑提交，本次操作记入审计。确定吗？')">
+                <input type="hidden" name="_token" value="${sessionScope.formToken}">
+                <input type="hidden" name="action" value="unlock">
+                <select class="input input-inline" name="userId" required>
+                    <option value="">选择员工</option>
+                    <c:forEach var="f" items="${fillers}">
+                        <option value="${f.id}"><c:out value="${f.realName}"/></option>
+                    </c:forEach>
+                </select>
+                <input class="input input-inline" type="date" name="reportDate" max="${maxDate}" required>
+                <button class="btn btn-primary btn-sm" type="submit">解锁日报</button>
+            </form>
+        </div>
+        <div class="hint" style="margin:0">正常路径：部门负责人在「汇总中心 → 下钻明细」里放行；这里只处理负责人本人是当事人、跨部门等够不着的情况</div>
+    </div>
+</div>
+
 <form class="card" method="get" action="${ctx}/admin/audit" style="padding:16px 20px">
     <div class="toolbar" style="margin-bottom:0">
         <div class="filters">

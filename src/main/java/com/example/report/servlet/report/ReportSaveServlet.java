@@ -13,6 +13,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Date;
+import java.time.LocalDate;
 
 /**
  * 日报的写入口：保存草稿 / 直接提交 / 撤回 / 删除草稿。
@@ -51,6 +52,17 @@ public class ReportSaveServlet extends BaseServlet {
             }
             DailyReport target = reportDao.findById(id.longValue());
             String backDate = target == null ? DateUtils.today().toString() : target.getReportDate().toString();
+
+            // 撤回窗口只开本周（周一 ~ 周日）：跨周的日报已经进过汇总、催报名单和月报，
+            // 允许自己撤回就等于允许追溯改写已发布的统计。要改走管理员「日报解锁」，那条路会留审计。
+            if ("withdraw".equals(action) && target != null && target.isSubmitted()
+                    && !inWithdrawWindow(target.getReportDate().toLocalDate())) {
+                redirect(req, resp, "mine".equals(Web.str(req, "back"))
+                        ? "/mine?tab=daily&msg=weeklocked#records"
+                        : "/report/edit?date=" + backDate + "&msg=weeklocked");
+                return;
+            }
+
             int rows = "withdraw".equals(action)
                     ? reportDao.withdraw(id.longValue(), userId)
                     : reportDao.deleteDraft(id.longValue(), userId);
@@ -139,8 +151,7 @@ public class ReportSaveServlet extends BaseServlet {
         }
         if (date.toLocalDate().isAfter(DateUtils.today())) {
             return "不能填报未来的日期";
-        }
-        if (Web.blank(done) || done.length() < 5) {
+        }        if (Web.blank(done) || done.length() < 5) {
             return "今日完成内容至少写 5 个字";
         }
         if (done.length() > 4000) {
@@ -153,5 +164,10 @@ public class ReportSaveServlet extends BaseServlet {
             return "工时必须在 0 ~ 24 小时之间";
         }
         return null;
+    }
+
+    /** 撤回窗口：本周一 ~ 本周日。窗口外只能由管理员在审计页解锁。 */
+    static boolean inWithdrawWindow(LocalDate day) {
+        return DateUtils.inCurrentWeek(day);
     }
 }

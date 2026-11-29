@@ -57,6 +57,17 @@ public final class DateUtils {
         return mondayOf(date).plusDays(6);
     }
 
+    /**
+     * 是否落在本周（周一 ~ 周日）。
+     * 日报的撤回窗口用它：本周内的已提交日报可以自己撤回重填，跨周只能管理员解锁。
+     */
+    public static boolean inCurrentWeek(LocalDate day) {
+        if (day == null) {
+            return false;
+        }
+        return !day.isBefore(mondayOf(today())) && !day.isAfter(sundayOf(today()));
+    }
+
     public static LocalDate monthStart(LocalDate date) {
         return date.withDayOfMonth(1);
     }
