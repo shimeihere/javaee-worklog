@@ -6,6 +6,7 @@ import com.example.report.dao.WeeklyReportDao;
 import com.example.report.dto.ReportRow;
 import com.example.report.dto.TimelineNode;
 import com.example.report.dto.WeeklyRow;
+import com.example.report.entity.DailyReport;
 import com.example.report.entity.Project;
 import com.example.report.entity.User;
 import com.example.report.util.DateUtils;
@@ -15,7 +16,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.time.LocalDate;
+import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,6 +30,10 @@ import java.util.List;
  * 页面只有两块：项目时间线 + 我的日报周报。KPI 四卡、本周七格、近 8 周柱状
  * 已按"信息冗余"的反馈撤掉 —— 要看汇总去 /board；这一页只回答「我的项目还有
  * 多久」和「我的日报周报写了什么」，后者就地展开，不跳页、不弹窗。
+ *
+ * 第三轮调整：独立菜单「日报记录」与这一块内容重复，已撤掉，列表并入本页；
+ * 它原有的「按状态看草稿 / 查某段时间 / 按项目查」变成这一块头部的三个筛选胶囊，
+ * 草稿的「继续填写 / 删除」收进展开后的正文下方 —— 查、看、改在同一条动线上。
  */
 public class MyBoardServlet extends BaseServlet {
 
@@ -44,9 +49,9 @@ public class MyBoardServlet extends BaseServlet {
     private static final int PAD_LEFT = 150;
     /** 项目节点离「今天」的最小距离：再近，节点旁那行日期就会被「今天」两个字压住 */
     private static final int MIN_FROM_TODAY = 92;
-    /** 列表铺多少条封顶：再多就让人去日报/周报列表页，这一页不承担浏览器的职责 */
-    private static final int REPORT_LIMIT = 20;
-    private static final int WEEKLY_LIMIT = 8;
+    /** 记录一次取多少条：再多就让人用筛选缩小范围。这一页是"回看"，不是台账，不做分页 */
+    private static final int REPORT_LIMIT = 60;
+    private static final int WEEKLY_LIMIT = 40;
 
     private final ProjectDao projectDao = new ProjectDao();
     private final DailyReportDao reportDao = new DailyReportDao();
@@ -76,8 +81,31 @@ public class MyBoardServlet extends BaseServlet {
         req.setAttribute("todayX", Integer.valueOf(layout.todayX));
 
         // ---------- 我的日报 / 周报：正文随列表一次带回，前端就地展开 ----------
-        req.setAttribute("reports", head(reportDao.listByUser(userId, null), REPORT_LIMIT));
-        req.setAttribute("weeklies", head(weeklyDao.listByUser(userId, null), WEEKLY_LIMIT));
+        // 「日报记录」页撤掉后，查询（状态 / 时间 / 项目）并到这一块，参数走 GET，
+        // 刷新、收藏、从工作台 KPI 跳进来都只是带不同参数的同一个地址。
+        Integer status = "draft".equals(Web.str(req, "st")) ? Integer.valueOf(DailyReport.STATUS_DRAFT)
+                : ("done".equals(Web.str(req, "st")) ? Integer.valueOf(DailyReport.STATUS_SUBMITTED) : null);
+        String range = Web.str(req, "range");
+        if (!"30".equals(range) && !"90".equals(range)) {
+            range = "all";   // 默认不缩范围：新用户进来能一次看到自己全部记录
+        }
+        Date from = "30".equals(range) ? DateUtils.toSqlDate(DateUtils.today().minusDays(29))
+                : ("90".equals(range) ? DateUtils.toSqlDate(DateUtils.today().minusDays(89)) : null);
+        Long projectId = Web.lng(req, "pid");
+
+        List<ReportRow> reports = reportDao.listByUserFiltered(userId, status, from, projectId, REPORT_LIMIT);
+        List<WeeklyRow> weeklies = weeklyDao.listByUserFiltered(userId, status, from, projectId, WEEKLY_LIMIT);
+
+        req.setAttribute("reports", reports);
+        req.setAttribute("weeklies", weeklies);
+        req.setAttribute("projectOptions", projectDao.listReportedBy(userId));
+        req.setAttribute("st", Web.str(req, "st") == null ? "" : Web.str(req, "st"));
+        req.setAttribute("range", range);
+        req.setAttribute("pid", projectId);
+        req.setAttribute("tabWeekly", Boolean.valueOf("weekly".equals(Web.str(req, "tab"))));
+        req.setAttribute("filtered", Boolean.valueOf(status != null || from != null || projectId != null));
+        req.setAttribute("truncated",
+                Boolean.valueOf(reports.size() >= REPORT_LIMIT || weeklies.size() >= WEEKLY_LIMIT));
 
         forward(req, resp, "mine/index.jsp");
     }
@@ -163,9 +191,5 @@ public class MyBoardServlet extends BaseServlet {
         }
         t.width = maxRight + 40;
         return t;
-    }
-
-    private <T> List<T> head(List<T> list, int limit) {
-        return list.size() <= limit ? list : new ArrayList<T>(list.subList(0, limit));
     }
 }

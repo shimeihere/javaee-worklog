@@ -42,6 +42,11 @@ public class WeeklySaveServlet extends BaseServlet {
             String backWeek = target == null ? DateUtils.today().toString()
                     : target.getStartDate().toString();
             int rows = id == null ? 0 : weeklyDao.withdraw(id.longValue(), userId);
+            // 从「我的看板」的记录区撤回时原地回来，不要跳到周报编辑页
+            if ("mine".equals(Web.str(req, "back"))) {
+                redirect(req, resp, "/mine?tab=weekly&msg=" + (rows > 0 ? "withdrawn" : "locked") + "#records");
+                return;
+            }
             redirect(req, resp, "/weekly/edit?week=" + backWeek + "&msg=" + (rows > 0 ? "withdrawn" : "locked"));
             return;
         }

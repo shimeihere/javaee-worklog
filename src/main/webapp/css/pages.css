@@ -1027,6 +1027,29 @@ padding: 4px 10px;
 border-color: rgba(122, 106, 147, 0.4);
   transform: translateY(-1px);
 }
+/* 返回「我的看板」的记录区：日历是那一块的另一个视图，不是独立入口 */
+.pg-daily .cal__actions {
+display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pg-daily .cal__back {
+display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 9px 5px 6px;
+  border-radius: 6px;
+  color: rgba(40, 38, 36, 0.46);
+  font-size: 12px;
+  transition: color 0.25s var(--wl-ease), background 0.25s var(--wl-ease);
+}
+.pg-daily .cal__back:hover {
+color: var(--wl-primary);
+  background: rgba(63, 74, 90, 0.05);
+}
+.pg-daily .cal__back .i {
+font-size: 12px;
+}
 .pg-daily .cal__week {
 display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -3509,16 +3532,22 @@ font-size: 13px;
 color: var(--wl-primary);
 }
 
-/* ---- 日报周报卡 ---- */
+/* ---- 日报周报卡：记录 + 查询 + 展开 ----
+   信息层级：左锚点（日期）→ 主体（正文摘要，占满剩余宽度）→ 右侧结论（工时 / 项目 / 状态）。
+   用 grid 而不是 flex，是为了让每一行的「工时、项目、状态、箭头」落在同一竖线上 ——
+   扫一眼就能顺着右侧判断"哪几条还是草稿"，不用逐行找。 */
 .pg-mine .rp {
 padding: 4px 22px 10px;
+  /* 筛选后滚到这一块时，别让卡片头顶进吸顶导航（64px）里 */
+  scroll-margin-top: 76px;
 }
 .pg-mine .rp__head {
 display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 8px 0 6px;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  padding: 10px 0;
   border-bottom: 1px solid rgba(231, 228, 222, 0.9);
 }
 .pg-mine .rp__tabs {
@@ -3555,11 +3584,110 @@ background: rgba(63, 74, 90, 0.06);
 .pg-mine .rp__tab.is-on em {
 color: rgba(40, 38, 36, 0.42);
 }
-.pg-mine .rp__hint {
-margin: 0;
-  flex: none;
-  color: rgba(40, 38, 36, 0.3);
+
+/* ---- 筛选胶囊：标签在左、当前值在右，整体一个圆角块 ----
+   三个条件并排而不是收进一个"筛选面板"：它们都是一级条件，收起来要多点一次才用得上。 */
+.pg-mine .rp__tools {
+display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.pg-mine .rp__filters {
+display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pg-mine .fpill {
+position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 25px 0 12px;
+  border-radius: 999px;
+  background: var(--wl-fill-soft);
+  cursor: pointer;
+  transition: background 0.25s var(--wl-ease), box-shadow 0.25s var(--wl-ease);
+}
+.pg-mine .fpill:hover {
+background: #efece6;
+}
+/* 键盘落到 select 上时整颗胶囊亮一圈，焦点不在那根看不见的边框上 */
+.pg-mine .fpill:focus-within {
+box-shadow: 0 0 0 1px rgba(63, 74, 90, 0.26) inset;
+}
+.pg-mine .fpill__label {
+padding-right: 9px;
+  border-right: 1px solid rgba(63, 74, 90, 0.12);
+  color: rgba(40, 38, 36, 0.42);
   font-size: 12px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.pg-mine .fpill__select {
+height: 30px;
+  max-width: 128px;
+  padding: 0 0 0 9px;
+  border: none;
+  background: transparent;
+  color: var(--wl-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 30px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  text-overflow: ellipsis;
+}
+.pg-mine .fpill__select--wide {
+max-width: 176px;
+}
+.pg-mine .fpill__chev {
+position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(40, 38, 36, 0.32);
+  font-size: 11px;
+  pointer-events: none;
+}
+.pg-mine .rp__reset {
+color: rgba(40, 38, 36, 0.42);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: color 0.25s var(--wl-ease);
+}
+.pg-mine .rp__reset:hover {
+color: var(--wl-primary);
+}
+.pg-mine .rp__sep {
+width: 1px;
+  height: 16px;
+  background: rgba(63, 74, 90, 0.12);
+}
+/* 日历：同一份数据的另一种看法，做成"视图切换"而不是主按钮 */
+.pg-mine .rp__cal {
+display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--wl-border);
+  border-radius: 999px;
+  color: rgba(40, 38, 36, 0.56);
+  font-size: 12.5px;
+  white-space: nowrap;
+  transition: color 0.25s var(--wl-ease), border-color 0.25s var(--wl-ease);
+}
+.pg-mine .rp__cal:hover {
+color: var(--wl-primary);
+  border-color: rgba(63, 74, 90, 0.28);
+}
+.pg-mine .rp__cal .i {
+font-size: 13px;
 }
 .pg-mine .rp__panel[hidden] {
 display: none;
@@ -3570,21 +3698,31 @@ margin: 26px 0;
   font-size: 13px;
   text-align: center;
 }
+.pg-mine .rp__empty-link {
+color: var(--wl-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* ---- 一行一期 ---- */
 .pg-mine .rp__item {
 border-bottom: 1px solid rgba(231, 228, 222, 0.72);
 }
-.pg-mine .rp__item:last-child {
+.pg-mine .rp__item:last-of-type {
 border-bottom: none;
 }
 .pg-mine .rp__row {
-display: flex;
+display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 44px 156px 56px 14px;
   align-items: center;
   gap: 14px;
   padding: 13px 4px 13px 2px;
   list-style: none;
   cursor: pointer;
+}
+/* 周报没有工时这一列，少一格，其余对齐线不变 */
+.pg-mine .rp__panel[data-rp-panel="weekly"] .rp__row {
+grid-template-columns: 120px minmax(0, 1fr) 156px 56px 14px;
 }
 .pg-mine .rp__row::-webkit-details-marker {
 display: none;
@@ -3596,13 +3734,10 @@ color: var(--wl-primary);
 display: inline-flex;
   align-items: center;
   gap: 7px;
-  flex: none;
-  /* 定宽而不是 min-width：flex 项的默认 shrink 会把「周三」挤成竖排 */
-  width: 126px;
   white-space: nowrap;
   color: rgba(40, 38, 36, 0.6);
   font-family: var(--wl-mono);
-  font-size: 12.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.2px;
 }
@@ -3613,7 +3748,7 @@ flex: none;
 color: rgba(40, 38, 36, 0.34);
   font-family: var(--wl-font);
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 11px;
 }
 .pg-mine .rp__dot {
 flex: none;
@@ -3625,15 +3760,9 @@ flex: none;
 .pg-mine .rp__dot.is-draft {
 background: var(--wl-violet);
 }
-.pg-mine .rp__main {
-display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
 .pg-mine .rp__title {
-color: var(--wl-text);
+min-width: 0;
+  color: var(--wl-text);
   font-size: 13.5px;
   font-weight: 500;
   line-height: 1.5;
@@ -3642,13 +3771,44 @@ color: var(--wl-text);
   text-overflow: ellipsis;
   transition: color 0.25s var(--wl-ease);
 }
-.pg-mine .rp__meta {
-color: rgba(40, 38, 36, 0.36);
-  font-size: 11.5px;
+/* 工时右对齐：数字尾数成列，一眼看出这周投了多少 */
+.pg-mine .rp__num {
+color: rgba(40, 38, 36, 0.62);
+  font-family: var(--wl-mono);
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.pg-mine .rp__num em {
+margin-left: 2px;
+  color: rgba(40, 38, 36, 0.34);
+  font-family: var(--wl-font);
+  font-style: normal;
+  font-size: 11px;
+}
+.pg-mine .rp__proj {
+min-width: 0;
+  color: rgba(40, 38, 36, 0.44);
+  font-size: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pg-mine .rp__proj-none {
+color: rgba(40, 38, 36, 0.26);
+}
+/* 状态收在最右：它决定这一行还要不要处理，所以给色块，不跟其他字一样灰 */
+.pg-mine .rp__row .tag {
+justify-self: end;
+  height: 21px;
+  padding: 0 7px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
 }
 .pg-mine .rp__chev {
-flex: none;
+justify-self: end;
   color: rgba(40, 38, 36, 0.24);
   font-size: 13px;
   transition: transform 0.3s var(--wl-ease), color 0.25s var(--wl-ease);
@@ -3662,7 +3822,7 @@ transform: rotate(180deg);
 
 /* ---- 展开的正文：左侧与标题对齐，不再缩进一层套一层 ---- */
 .pg-mine .rp__body {
-padding: 2px 8px 20px calc(126px + 16px);
+padding: 2px 8px 18px calc(120px + 14px);
   animation: rp-open 0.26s var(--wl-ease);
 }
 .pg-mine .rp__field + .rp__field {
@@ -3688,6 +3848,56 @@ margin: 14px 0 0;
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
 }
+/* 展开后才出现的操作：继续填写 / 删除 / 撤回。
+   收在这里而不是挤进行尾：行只负责"读"，动作放在读完的地方，不用先瞄准一个 20px 的小按钮。 */
+.pg-mine .rp__acts {
+display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(231, 228, 222, 0.9);
+}
+.pg-mine .rp__act-form {
+display: inline-flex;
+}
+.pg-mine .rp__act {
+padding: 0;
+  border: none;
+  background: none;
+  color: var(--wl-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: color 0.25s var(--wl-ease);
+}
+.pg-mine .rp__act:hover {
+text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pg-mine .rp__act.is-quiet {
+color: rgba(40, 38, 36, 0.4);
+}
+.pg-mine .rp__act.is-quiet:hover {
+color: var(--wl-camel-deep);
+}
+
+/* ---- 卡片底注：只放"怎么用"和"是否被截断"，不放业务数字（数字在页签上） ---- */
+.pg-mine .rp__legend {
+display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+  padding: 11px 2px 3px;
+  border-top: 1px solid rgba(231, 228, 222, 0.7);
+  color: rgba(40, 38, 36, 0.28);
+  font-size: 11.5px;
+}
+.pg-mine .rp__legend-warn {
+color: var(--wl-camel-deep);
+}
 
 @keyframes rp-open {
 from {
@@ -3697,6 +3907,16 @@ opacity: 0;
 to {
 opacity: 1;
     transform: none;
+}
+}
+
+/* 中等宽度：项目名先让出空间（还能用筛选查），日期与状态不缩 */
+@media (max-width: 1080px) {
+.pg-mine .rp__row {
+grid-template-columns: 120px minmax(0, 1fr) 40px 118px 56px 14px;
+}
+.pg-mine .rp__panel[data-rp-panel="weekly"] .rp__row {
+grid-template-columns: 120px minmax(0, 1fr) 118px 56px 14px;
 }
 }
 
@@ -3711,8 +3931,43 @@ font-size: 18px;
 .pg-mine .rp {
 padding: 4px 16px 8px;
 }
+.pg-mine .rp__head {
+align-items: flex-start;
+}
+.pg-mine .rp__tools {
+margin-left: 0;
+  width: 100%;
+}
+/* 窄屏一行放不下四列：日期占首行、标题独占一行、其余信息收到第三行 */
+.pg-mine .rp__row,
+.pg-mine .rp__panel[data-rp-panel="weekly"] .rp__row {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
 .pg-mine .rp__date {
-width: auto;
+flex: 1 1 auto;
+}
+.pg-mine .rp__title {
+order: 3;
+  flex: 1 0 100%;
+  white-space: normal;
+}
+.pg-mine .rp__num {
+order: 4;
+  text-align: left;
+}
+.pg-mine .rp__proj {
+order: 4;
+  flex: 1 1 40%;
+}
+.pg-mine .rp__row .tag {
+order: 4;
+  margin-left: auto;
+}
+.pg-mine .rp__chev {
+order: 5;
 }
 .pg-mine .rp__body {
 padding-left: 2px;

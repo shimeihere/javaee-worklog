@@ -54,6 +54,15 @@ public class ReportSaveServlet extends BaseServlet {
             int rows = "withdraw".equals(action)
                     ? reportDao.withdraw(id.longValue(), userId)
                     : reportDao.deleteDraft(id.longValue(), userId);
+            // 从「我的看板」的记录区点撤回/删除时，回到那一块，不要把人甩进编辑页
+            if ("mine".equals(Web.str(req, "back"))) {
+                // flash 的编码和动作名不是一对一：delete -> deleted，withdraw -> withdrawn
+                String flash = rows > 0
+                        ? ("delete".equals(action) ? "deleted" : "withdrawn")
+                        : "locked";
+                redirect(req, resp, "/mine?tab=daily&msg=" + flash + "#records");
+                return;
+            }
             redirect(req, resp, "/report/edit?date=" + backDate + "&msg=" + (rows > 0 ? action : "locked"));
             return;
         }

@@ -82,6 +82,43 @@ public class DailyReportDao extends BaseDao {
                 this::mapRow, Long.valueOf(userId), status);
     }
 
+    /**
+     * 我的看板「日报记录」：状态 / 起始日 / 项目三个条件随意组合，传 null 表示不限。
+     *
+     * 在 SQL 里过滤而不是把全量取回来再在内存里筛：列表本身带 LIMIT，
+     * 先截断再筛选会漏掉被截掉的那一段，用户会以为"我那天的日报没了"。
+     */
+    public List<ReportRow> listByUserFiltered(long userId, Integer status, Date from, Long projectId, int limit) {
+        StringBuilder sql = new StringBuilder(ROW_SELECT).append("WHERE r.user_id = ?");
+        List<Object> args = new ArrayList<Object>();
+        args.add(Long.valueOf(userId));
+        if (status != null) {
+            sql.append(" AND r.status = ?");
+            args.add(status);
+        }
+        if (from != null) {
+            sql.append(" AND r.report_date >= ?");
+            args.add(from);
+        }
+        if (projectId != null) {
+            sql.append(" AND r.project_id = ?");
+            args.add(projectId);
+        }
+        sql.append(" ORDER BY r.report_date DESC, r.id DESC LIMIT ?");
+        args.add(Integer.valueOf(limit));
+        return queryList(sql.toString(), this::mapRow, args.toArray());
+    }
+
+    /**
+     * 最近一份草稿：工作台「待提交草稿」卡片要能直接落到"是哪一份"，
+     * 所以按日期倒序取一条，不带整张列表。
+     */
+    public ReportRow findLatestDraft(long userId) {
+        return queryOne(ROW_SELECT + "WHERE r.user_id = ? AND r.status = 0 "
+                + "ORDER BY r.report_date DESC, r.id DESC LIMIT 1",
+                this::mapRow, Long.valueOf(userId));
+    }
+
     /** 部门汇总：本部门某时间段的所有日报明细。 */
     public List<ReportRow> listByDeptRange(long deptId, Date from, Date to) {
         return queryList(ROW_SELECT + "WHERE u.dept_id = ? AND r.report_date BETWEEN ? AND ? "

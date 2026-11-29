@@ -6,6 +6,7 @@ import com.example.report.entity.WeeklyReport;
 import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 /** 周报 Dao：一人一周一份，start_date 恒为周一。 */
@@ -66,6 +67,31 @@ public class WeeklyReportDao extends BaseDao {
         }
         return queryList(ROW_SELECT + "WHERE w.user_id = ? AND w.status = ? ORDER BY w.start_date DESC LIMIT 40",
                 this::mapRow, Long.valueOf(userId), status);
+    }
+
+    /**
+     * 我的看板「周报记录」：条件和日报一致，null 表示不限。
+     * 时间条件卡 end_date（周日）而不是 start_date：跨在区间起点上的那一周仍然算"落在范围内"。
+     */
+    public List<WeeklyRow> listByUserFiltered(long userId, Integer status, Date from, Long projectId, int limit) {
+        StringBuilder sql = new StringBuilder(ROW_SELECT).append("WHERE w.user_id = ?");
+        List<Object> args = new ArrayList<Object>();
+        args.add(Long.valueOf(userId));
+        if (status != null) {
+            sql.append(" AND w.status = ?");
+            args.add(status);
+        }
+        if (from != null) {
+            sql.append(" AND w.end_date >= ?");
+            args.add(from);
+        }
+        if (projectId != null) {
+            sql.append(" AND w.project_id = ?");
+            args.add(projectId);
+        }
+        sql.append(" ORDER BY w.start_date DESC LIMIT ?");
+        args.add(Integer.valueOf(limit));
+        return queryList(sql.toString(), this::mapRow, args.toArray());
     }
 
     public List<WeeklyRow> listByDeptRange(long deptId, Date from, Date to) {

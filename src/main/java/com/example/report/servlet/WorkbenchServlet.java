@@ -66,15 +66,33 @@ public class WorkbenchServlet extends BaseServlet {
         long unread = 0;
         long draftCount = 0;
         DailyReport todayReport = null;
+        ReportRow latestDraft = null;
         try {
             unread = messageDao.countUnread(userId);
             todayReport = reportDao.findByUserAndDate(userId, DateUtils.toSqlDate(today));
             draftCount = reportDao.countByStatus(userId, DailyReport.STATUS_DRAFT);
+            if (draftCount > 0) {
+                latestDraft = reportDao.findLatestDraft(userId);
+            }
         } catch (RuntimeException ignored) {
             // 数据库抖动不应该让工作台整页 500
         }
         req.setAttribute("unreadMessages", Long.valueOf(unread));
         req.setAttribute("draftCount", Long.valueOf(draftCount));
+
+        // 草稿卡片的两句提示：说清"是哪一份"，点不点开都有信息
+        String draftHint = "有草稿未提交，建议尽快补全";
+        Long draftOnlyId = null;
+        if (latestDraft != null) {
+            String md = latestDraft.getDateText();
+            md = md.length() >= 10 ? md.substring(5) : md;
+            if (draftCount == 1) {
+                draftHint = md + " 那份还没提交，点开继续写";
+                draftOnlyId = latestDraft.getId();
+            } else {
+                draftHint = "最近一份是 " + md + "，点开看是哪几天";
+            }
+        }
 
         boolean todaySubmitted = todayReport != null && todayReport.getStatus() == DailyReport.STATUS_SUBMITTED;
         int todayStatus = todayReport == null ? -1 : todayReport.getStatus();
@@ -128,7 +146,8 @@ public class WorkbenchServlet extends BaseServlet {
         }
 
         // ---------- 各角色的 KPI ----------
-        req.setAttribute("kpis", kpis(user, req, weekRate, weekSubmitted, weekWorkdays, unread, draftCount));
+        req.setAttribute("kpis", kpis(user, req, weekRate, weekSubmitted, weekWorkdays, unread,
+                draftCount, draftHint, draftOnlyId));
 
         // ---------- 问候副标题 ----------
         req.setAttribute("heroSub", heroSub(user, todayStatus, todaySubmitted, weekSubmitted, weekWorkdays));
@@ -184,7 +203,8 @@ public class WorkbenchServlet extends BaseServlet {
     }
 
     private List<Kpi> kpis(User user, HttpServletRequest req, int weekRate, long weekSubmitted,
-                           int weekWorkdays, long unread, long draftCount) {
+                           int weekWorkdays, long unread, long draftCount,
+                           String draftHint, Long draftOnlyId) {
         List<Kpi> list = new ArrayList<Kpi>();
 
         if (user.isExecutive()) {
@@ -230,9 +250,12 @@ public class WorkbenchServlet extends BaseServlet {
         list.add(new Kpi("本周提交率", String.valueOf(weekRate), "%",
                 "已提交 " + weekSubmitted + "/" + weekWorkdays + " 个工作日"));
         Kpi drafts = new Kpi("待提交草稿", String.valueOf(draftCount), "份",
-                draftCount > 0 ? "有草稿未提交，建议尽快补全" : "没有堆积的草稿");
+                draftCount > 0 ? draftHint : "没有堆积的草稿");
         if (draftCount > 0) {
             drafts.tone("warm");
+            // 卡片本身就是"去看是哪一份"的入口：只有一份就直接落到那份的编辑页，
+            // 多份则去我的看板把列表筛成「草稿」，比笼统跳首页少两步。
+            drafts.link(draftOnlyId != null ? "/report/edit?id=" + draftOnlyId : "/mine?st=draft#records");
         }
         list.add(drafts);
         list.add(new Kpi("未读消息", String.valueOf(unread), "条",

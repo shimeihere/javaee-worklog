@@ -3,7 +3,8 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="pageTitle" value="日报日历"/>
 <c:set var="pageSub" value="按天核对：哪天交了、哪天漏了，一目了然"/>
-<c:set var="activeMenu" value="records"/>
+<%-- 这一页现在是「我的看板」里记录区的日历视图，侧边栏高亮跟着归属走 --%>
+<c:set var="activeMenu" value="mine"/>
 <%@ include file="/WEB-INF/views/common/head.jspf" %>
 
 <div class="pg-daily">
@@ -37,7 +38,12 @@
                 <div class="cal__title">${monthText}</div>
                 <a class="cal__nav-btn" href="${ctx}/report/calendar?month=${nextMonth}" title="下一月">→</a>
             </div>
-            <a class="cal__today" href="${ctx}/report/edit">写今天的日报</a>
+            <div class="cal__actions">
+                <a class="cal__back" href="${ctx}/mine#records">
+                    <svg class="i" aria-hidden="true"><use href="#i-left"/></svg>我的日报
+                </a>
+                <a class="cal__today" href="${ctx}/report/edit">写今天的日报</a>
+            </div>
         </header>
 
         <div class="cal__week">

@@ -131,27 +131,95 @@
         </c:choose>
     </section>
 
-    <%-- ================= 模块二：我的日报 / 周报（就地展开，不跳页不弹窗） ================= --%>
-    <section class="card rp">
+    <%-- ================= 模块二：我的日报 / 周报（记录、查询、展开、改草稿都在这一块） =================
+         这一块接手了原「日报记录」页的全部职责 —— 一个页面同时完成三件事：
+           查  —— 头顶三个筛选胶囊（状态 / 时间 / 项目），GET 提交：刷新、收藏、从工作台跳进来都成立；
+           看  —— 一行一期，点开就地展开正文，不跳页不弹窗；
+           改  —— 展开后底部给「继续填写 / 删除 / 撤回」，草稿不用再翻另一个页面。
+         行的信息层级按「什么时候 → 写了什么 → 结论如何」排：
+           左侧日期是锚点（目光起点），中间正文摘要吃掉剩余宽度（最重要，给最多空间），
+           右侧依次是工时、项目、状态，用色块收尾 —— 因为「草稿还是已提交」决定这一行要不要处理。
+         筛选放在标签页右侧、列表上方：先筛后看的顺序和阅读动线一致，不用先滚过一屏再回头改条件。
+    =============================================================================================== --%>
+    <section class="card rp" id="records">
         <header class="rp__head">
             <div class="rp__tabs" role="tablist" aria-label="切换日报与周报">
-                <button type="button" class="rp__tab is-on" role="tab" aria-selected="true"
-                        data-rp-tab="daily">
+                <button type="button" class="rp__tab ${tabWeekly ? '' : 'is-on'}" role="tab"
+                        aria-selected="${tabWeekly ? 'false' : 'true'}" data-rp-tab="daily">
                     我的日报<em>${fn:length(reports)}</em>
                 </button>
-                <button type="button" class="rp__tab" role="tab" aria-selected="false"
-                        data-rp-tab="weekly">
+                <button type="button" class="rp__tab ${tabWeekly ? 'is-on' : ''}" role="tab"
+                        aria-selected="${tabWeekly ? 'true' : 'false'}" data-rp-tab="weekly">
                     我的周报<em>${fn:length(weeklies)}</em>
                 </button>
             </div>
-            <p class="rp__hint">点一行展开正文</p>
+
+            <div class="rp__tools">
+                <form class="rp__filters" method="get" action="${ctx}/mine" id="rpFilters">
+                    <%-- 切页签不重发请求，但筛完要回到同一个页签，所以把当前页签一起带上 --%>
+                    <input type="hidden" name="tab" id="rpTabField"
+                           value="${tabWeekly ? 'weekly' : 'daily'}">
+
+                    <label class="fpill">
+                        <span class="fpill__label">状态</span>
+                        <select class="fpill__select" name="st" onchange="this.form.submit()">
+                            <option value="" ${empty st ? 'selected' : ''}>全部</option>
+                            <option value="draft" ${st == 'draft' ? 'selected' : ''}>草稿</option>
+                            <option value="done" ${st == 'done' ? 'selected' : ''}>已提交</option>
+                        </select>
+                        <svg class="i fpill__chev" aria-hidden="true"><use href="#i-down"/></svg>
+                    </label>
+
+                    <label class="fpill">
+                        <span class="fpill__label">时间</span>
+                        <select class="fpill__select" name="range" onchange="this.form.submit()">
+                            <option value="all" ${range == 'all' ? 'selected' : ''}>全部</option>
+                            <option value="30" ${range == '30' ? 'selected' : ''}>近 30 天</option>
+                            <option value="90" ${range == '90' ? 'selected' : ''}>近 90 天</option>
+                        </select>
+                        <svg class="i fpill__chev" aria-hidden="true"><use href="#i-down"/></svg>
+                    </label>
+
+                    <label class="fpill">
+                        <span class="fpill__label">项目</span>
+                        <select class="fpill__select fpill__select--wide" name="pid" onchange="this.form.submit()">
+                            <option value="" ${empty pid ? 'selected' : ''}>全部</option>
+                            <c:forEach var="p" items="${projectOptions}">
+                                <option value="${p.id}" ${pid == p.id ? 'selected' : ''}><c:out value="${p.projectName}"/></option>
+                            </c:forEach>
+                        </select>
+                        <svg class="i fpill__chev" aria-hidden="true"><use href="#i-down"/></svg>
+                    </label>
+
+                    <c:if test="${filtered}">
+                        <a class="rp__reset" href="${ctx}/mine?tab=${tabWeekly ? 'weekly' : 'daily'}#records">重置</a>
+                    </c:if>
+
+                    <%-- 上面三个下拉靠 onchange 提交；禁用 JS 时给一个真按钮兜底，筛选功能不至于整块失效 --%>
+                    <noscript><button class="el-button el-button--small" type="submit">筛选</button></noscript>
+                </form>
+
+                <span class="rp__sep" aria-hidden="true"></span>
+
+                <%-- 日历只是这一块数据的另一种看法（哪几天漏了），不是第二个入口 --%>
+                <a class="rp__cal" href="${ctx}/report/calendar">
+                    <svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>日历
+                </a>
+            </div>
         </header>
 
-        <%-- 日报 --%>
-        <div class="rp__panel" data-rp-panel="daily" role="tabpanel">
+        <%-- ---------- 日报 ---------- --%>
+        <div class="rp__panel" data-rp-panel="daily" role="tabpanel" ${tabWeekly ? 'hidden' : ''}>
             <c:choose>
                 <c:when test="${empty reports}">
-                    <p class="rp__empty">还没有写过日报。点右上角「写今天的日报」开始。</p>
+                    <p class="rp__empty">
+                        <c:choose>
+                            <c:when test="${filtered}">
+                                这个筛选下没有日报，<a class="rp__empty-link" href="${ctx}/mine?tab=daily#records">清除筛选</a>
+                            </c:when>
+                            <c:otherwise>还没有写过日报。点右上角「写今天的日报」开始。</c:otherwise>
+                        </c:choose>
+                    </p>
                 </c:when>
                 <c:otherwise>
                     <c:forEach var="r" items="${reports}">
@@ -162,15 +230,18 @@
                                     <c:out value="${r.dateText}"/>
                                     <em><c:out value="${r.weekday}"/></em>
                                 </span>
-                                <span class="rp__main">
-                                    <b class="rp__title"><c:out value="${r.doneBrief}"/></b>
-                                    <span class="rp__meta">
-                                        <c:out value="${r.statusLabel}"/>
-                                        · ${r.hoursText}h<c:if test="${not empty r.projectName}"> · <c:out value="${r.projectName}"/></c:if>
-                                    </span>
+                                <span class="rp__title"><c:out value="${r.doneBrief}"/></span>
+                                <span class="rp__num">${r.hoursText}<em>h</em></span>
+                                <span class="rp__proj" title="${fn:escapeXml(r.projectName)}">
+                                    <c:choose>
+                                        <c:when test="${empty r.projectName}"><span class="rp__proj-none">未关联项目</span></c:when>
+                                        <c:otherwise><c:out value="${r.projectName}"/></c:otherwise>
+                                    </c:choose>
                                 </span>
+                                <span class="tag ${r.submitted ? 'tag-submitted' : 'tag-draft'}">${r.statusLabel}</span>
                                 <svg class="i rp__chev" aria-hidden="true"><use href="#i-down"/></svg>
                             </summary>
+
                             <div class="rp__body">
                                 <div class="rp__field">
                                     <h4>今日完成</h4>
@@ -185,6 +256,33 @@
                                     <c:if test="${not empty r.projectName}"> · <c:out value="${r.projectName}"/></c:if>
                                     · ${r.hoursText} 小时
                                 </p>
+
+                                <div class="rp__acts">
+                                    <c:choose>
+                                        <c:when test="${r.submitted}">
+                                            <a class="rp__act" href="${ctx}/report/edit?id=${r.id}">查看</a>
+                                            <form class="rp__act-form" action="${ctx}/report/save" method="post"
+                                                  onsubmit="return confirm('撤回后状态变回草稿，确定吗？')">
+                                                <input type="hidden" name="_token" value="${sessionScope.formToken}">
+                                                <input type="hidden" name="action" value="withdraw">
+                                                <input type="hidden" name="id" value="${r.id}">
+                                                <input type="hidden" name="back" value="mine">
+                                                <button class="rp__act is-quiet" type="submit">撤回重填</button>
+                                            </form>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <a class="rp__act is-primary" href="${ctx}/report/edit?id=${r.id}">继续填写</a>
+                                            <form class="rp__act-form" action="${ctx}/report/save" method="post"
+                                                  onsubmit="return confirm('删除这份草稿？删除后无法恢复。')">
+                                                <input type="hidden" name="_token" value="${sessionScope.formToken}">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="id" value="${r.id}">
+                                                <input type="hidden" name="back" value="mine">
+                                                <button class="rp__act is-quiet" type="submit">删除草稿</button>
+                                            </form>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
                             </div>
                         </details>
                     </c:forEach>
@@ -192,30 +290,39 @@
             </c:choose>
         </div>
 
-        <%-- 周报 --%>
-        <div class="rp__panel" data-rp-panel="weekly" role="tabpanel" hidden>
+        <%-- ---------- 周报 ---------- --%>
+        <div class="rp__panel" data-rp-panel="weekly" role="tabpanel" ${tabWeekly ? '' : 'hidden'}>
             <c:choose>
                 <c:when test="${empty weeklies}">
-                    <p class="rp__empty">还没有写过周报。周报每周一开放填写。</p>
+                    <p class="rp__empty">
+                        <c:choose>
+                            <c:when test="${filtered}">
+                                这个筛选下没有周报，<a class="rp__empty-link" href="${ctx}/mine?tab=weekly#records">清除筛选</a>
+                            </c:when>
+                            <c:otherwise>还没有写过周报。周报每周一开放填写。</c:otherwise>
+                        </c:choose>
+                    </p>
                 </c:when>
                 <c:otherwise>
                     <c:forEach var="w" items="${weeklies}">
                         <details class="rp__item">
                             <summary class="rp__row">
+                                <%-- 周报没有工时，日期列直接放整段区间：比"起"更省一次心算 --%>
                                 <span class="rp__date">
                                     <span class="rp__dot ${w.submitted ? '' : 'is-draft'}"></span>
-                                    <%-- 日期列只放周一那天，完整区间挪到下方 meta，免得把列撑爆 --%>
-                                    ${fn:substring(w.startDate, 5, 10)}<em>起</em>
+                                    ${fn:substring(w.startDate, 5, 10)}<em>~</em>${fn:substring(w.endDate, 5, 10)}
                                 </span>
-                                <span class="rp__main">
-                                    <b class="rp__title"><c:out value="${empty w.summaryBrief ? '（正文还没写）' : w.summaryBrief}"/></b>
-                                    <span class="rp__meta">
-                                        <c:out value="${w.rangeLabel}"/>
-                                        · <c:out value="${w.statusLabel}"/><c:if test="${not empty w.projectName}"> · <c:out value="${w.projectName}"/></c:if>
-                                    </span>
+                                <span class="rp__title"><c:out value="${empty w.summaryBrief ? '（正文还没写）' : w.summaryBrief}"/></span>
+                                <span class="rp__proj" title="${fn:escapeXml(w.projectName)}">
+                                    <c:choose>
+                                        <c:when test="${empty w.projectName}"><span class="rp__proj-none">未关联项目</span></c:when>
+                                        <c:otherwise><c:out value="${w.projectName}"/></c:otherwise>
+                                    </c:choose>
                                 </span>
+                                <span class="tag ${w.submitted ? 'tag-submitted' : 'tag-draft'}">${w.statusLabel}</span>
                                 <svg class="i rp__chev" aria-hidden="true"><use href="#i-down"/></svg>
                             </summary>
+
                             <div class="rp__body">
                                 <div class="rp__field">
                                     <h4>本周完成</h4>
@@ -225,12 +332,44 @@
                                     <h4>下周计划</h4>
                                     <p><c:out value="${empty w.plan ? '（没写）' : w.plan}"/></p>
                                 </div>
+                                <p class="rp__foot">
+                                    <c:out value="${w.rangeLabel}"/>
+                                    <c:if test="${not empty w.projectName}"> · <c:out value="${w.projectName}"/></c:if>
+                                </p>
+
+                                <div class="rp__acts">
+                                    <c:choose>
+                                        <c:when test="${w.submitted}">
+                                            <a class="rp__act" href="${ctx}/weekly/edit?id=${w.id}">查看</a>
+                                            <form class="rp__act-form" action="${ctx}/weekly/save" method="post"
+                                                  onsubmit="return confirm('撤回后状态变回草稿，确定吗？')">
+                                                <input type="hidden" name="_token" value="${sessionScope.formToken}">
+                                                <input type="hidden" name="action" value="withdraw">
+                                                <input type="hidden" name="id" value="${w.id}">
+                                                <input type="hidden" name="back" value="mine">
+                                                <button class="rp__act is-quiet" type="submit">撤回重填</button>
+                                            </form>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <a class="rp__act is-primary" href="${ctx}/weekly/edit?id=${w.id}">继续填写</a>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
                             </div>
                         </details>
                     </c:forEach>
                 </c:otherwise>
             </c:choose>
         </div>
+
+        <c:if test="${not empty reports or not empty weeklies}">
+            <footer class="rp__legend">
+                <span>点一行展开正文</span>
+                <c:if test="${truncated}">
+                    <span class="rp__legend-warn">记录较多，只列出最近一部分，用「时间」缩小范围更准</span>
+                </c:if>
+            </footer>
+        </c:if>
     </section>
 
 </div>
@@ -336,10 +475,14 @@
         }
     })();
 
-    /* 日报 / 周报切换：只隐藏另一块面板，不发起任何请求 */
+    /* 日报 / 周报切换：只隐藏另一块面板，不发起任何请求。
+       顺手把页签写进地址栏和表单隐藏域 —— 刷新、筛选后还停在同一页签，
+       否则每次查完条件都被弹回「我的日报」，周报要再点一次。 */
     (function () {
         var tabs = document.querySelectorAll('[data-rp-tab]');
         var panels = document.querySelectorAll('[data-rp-panel]');
+        var field = document.getElementById('rpTabField');
+
         Array.prototype.forEach.call(tabs, function (tab) {
             tab.addEventListener('click', function () {
                 var key = tab.getAttribute('data-rp-tab');
@@ -351,7 +494,57 @@
                 Array.prototype.forEach.call(panels, function (p) {
                     p.hidden = p.getAttribute('data-rp-panel') !== key;
                 });
+                if (field) {
+                    field.value = key;
+                }
+                if (window.history && window.history.replaceState) {
+                    /* 用 URL 对象改，别手拼字符串：手拼会把当前筛选条件（st/range/pid）一起冲掉 */
+                    var url = new URL(window.location.href);
+                    url.searchParams.set('tab', key);
+                    url.hash = 'records';
+                    window.history.replaceState(null, '', url);
+                }
             });
+        });
+    })();
+
+    /* 原生 select 会按"最长的那个选项"撑宽，只显示「全部」时右边空出一大截。
+       这里按当前选中项的文字量一次宽度，胶囊的宽度就跟着内容走，三个胶囊才不会一个胖两个瘦。 */
+    (function () {
+        var probe = document.createElement('span');
+        probe.style.cssText = 'position:absolute;left:-9999px;top:-9999px;white-space:nowrap;';
+        document.body.appendChild(probe);
+
+        Array.prototype.forEach.call(document.querySelectorAll('.fpill__select'), function (sel) {
+            function fit() {
+                if (sel.selectedIndex < 0) {
+                    return;
+                }
+                var cs = window.getComputedStyle(sel);
+                probe.style.font = cs.font;
+                probe.style.letterSpacing = cs.letterSpacing;
+                probe.textContent = sel.options[sel.selectedIndex].text;
+                /* 宽度是 border-box：文字宽 + 左右内边距 + 2px 余量，少算内边距就会把「全部」裁成「全..」 */
+                sel.style.width = Math.ceil(probe.offsetWidth
+                        + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2) + 'px';
+            }
+            fit();
+            sel.addEventListener('change', fit);
+        });
+    })();
+
+    /* 带着筛选条件落在这一页时，把记录区滚进视口：
+       筛选胶囊在列表上方，但页面上还有一条项目时间线，不滚就会"点了没反应"（其实刷新了） */
+    (function () {
+        if (!/[?&](st|range|pid|tab)=/.test(location.search)) {
+            return;
+        }
+        var box = document.getElementById('records');
+        if (!box) {
+            return;
+        }
+        window.addEventListener('load', function () {
+            box.scrollIntoView({ block: 'start' });
         });
     })();
 </script>

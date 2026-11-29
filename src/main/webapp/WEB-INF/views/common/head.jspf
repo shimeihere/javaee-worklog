@@ -10,6 +10,9 @@
                   / admin-dept / admin-user / admin-project / admin-audit
   菜单按角色用 c:if 服务端渲染：无权限的菜单不会出现在 HTML 里，而不是用 CSS 藏起来。
 
+  注意：「日报记录」不再是独立菜单 —— 它和「我的看板」里的日报周报区重复，
+  已并入那一页（查询条件变成那块的筛选胶囊）。/report/list 只留一条 302 兜旧链接。
+
   管理员是一套平铺菜单：每个维护模块都是独立的 Servlet 路由（/admin/depts 等），
   点菜单即整页跳转，高亮由服务端根据 activeMenu 直接渲染，不依赖任何前端 Tab 切换。
 --%>
@@ -151,12 +154,6 @@
                     <span class="nav-item__bar"></span>
                     <span class="nav-item__icon"><svg class="i"><use href="#i-edit"/></svg></span>
                     <span class="nav-item__label">日报填报</span>
-                </a>
-                <a class="nav-item ${activeMenu == 'records' ? 'is-active' : ''}"
-                   href="${ctx}/report/list" data-tip="日报记录">
-                    <span class="nav-item__bar"></span>
-                    <span class="nav-item__icon"><svg class="i"><use href="#i-calendar"/></svg></span>
-                    <span class="nav-item__label">日报记录</span>
                 </a>
                 <a class="nav-item ${activeMenu == 'weekly' ? 'is-active' : ''}"
                    href="${ctx}/weekly/edit" data-tip="周报填报">

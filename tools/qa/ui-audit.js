@@ -5,8 +5,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const PAGES={
  admin:[['/admin/users','a-users'],['/admin/depts','a-depts'],['/admin/projects','a-projects'],['/admin/audit','a-audit'],['/admin/users?editId=4','a-user-edit']],
  boss:[['/workbench','b-workbench'],['/summary','b-summary'],['/summary?dim=project','b-summary-proj'],['/board','b-board'],['/message','b-message']],
- liyue:[['/workbench','l-workbench'],['/report/edit','l-report-edit'],['/report/calendar','l-calendar'],['/weekly/edit','l-weekly'],['/report/list','l-report-list']],
- wangfan:[['/report/edit','w-report-edit'],['/profile','w-profile']]
+ liyue:[['/workbench','l-workbench'],['/report/edit','l-report-edit'],['/report/calendar','l-calendar'],['/weekly/edit','l-weekly'],['/mine','l-mine']],
+ wangfan:[['/report/edit','w-report-edit'],['/profile','w-profile'],['/mine?st=draft','w-mine-draft']]
 };
 (async()=>{
 const b=await puppeteer.launch({executablePath:EDGE,headless:'new',args:['--no-sandbox'],defaultViewport:{width:1440,height:900}});

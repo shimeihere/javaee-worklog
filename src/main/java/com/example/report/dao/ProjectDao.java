@@ -134,6 +134,19 @@ public class ProjectDao extends BaseDao {
                 this::map, Long.valueOf(userId), Long.valueOf(userId));
     }
 
+    /**
+     * 我为哪些项目写过日报或周报（去重），给「记录」的项目筛选下拉用。
+     * 只列真实出现过的项目：下拉里每一个选项都筛得出东西，不会让人选完看到一片空。
+     * 不按状态过滤 —— 归档项目的历史日报仍然要能查。
+     */
+    public List<Project> listReportedBy(long userId) {
+        return queryList(BASE_SELECT
+                + "WHERE p.id IN (SELECT project_id FROM daily_report WHERE user_id = ? AND project_id IS NOT NULL "
+                + "UNION SELECT project_id FROM weekly_report WHERE user_id = ? AND project_id IS NOT NULL) "
+                + "ORDER BY p.project_name",
+                this::map, Long.valueOf(userId), Long.valueOf(userId));
+    }
+
     /** 项目成员姓名，时间轴卡片的悬浮说明用（列表页不展示，避免一屏塞太多字）。 */
     public List<String> memberNames(long projectId) {
         return queryList("SELECT u.real_name FROM project_member m JOIN sys_user u ON u.id = m.user_id "
