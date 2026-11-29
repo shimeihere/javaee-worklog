@@ -39,6 +39,19 @@ public class WeeklyRow {
         return status == 1;
     }
 
+    /**
+     * 周报撤回窗口 = 本周 + 上周（start_date &gt;= 上周一）。
+     *
+     * <p>比日报宽一周：周报天然在周末写，窗口只开「该周本身」的话，周日提交、周一发现错字就改不了。
+     * 窗口外只能查看，要改由负责人在汇总下钻里放行（与日报同一条路径）。</p>
+     */
+    public boolean isWithdrawable() {
+        if (status != 1 || startDate == null) {
+            return false;
+        }
+        return !startDate.toLocalDate().isBefore(DateUtils.weeklyWithdrawFrom());
+    }
+
     public String getStatusLabel() {
         return status == 1 ? "已提交" : "草稿";
     }

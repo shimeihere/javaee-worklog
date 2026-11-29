@@ -90,6 +90,9 @@ public final class WeeklyFormSupport {
         int state = report == null ? -1 : report.getStatus();
         req.setAttribute("stateKey", state == 1 ? "done" : (state == 0 ? "draft" : "empty"));
         req.setAttribute("stateLabel", state == 1 ? "已提交" : (state == 0 ? "草稿" : "未填写"));
+        // 已提交且落在「本周 + 上周」窗口内才允许撤回；页面据此渲染按钮或置灰
+        req.setAttribute("canWithdraw", Boolean.valueOf(state == 1
+                && !monday.isBefore(DateUtils.weeklyWithdrawFrom())));
 
         req.setAttribute("projectIdValue", report == null ? null : report.getProjectId());
         req.setAttribute("summaryValue", report == null ? "" : report.getSummary());

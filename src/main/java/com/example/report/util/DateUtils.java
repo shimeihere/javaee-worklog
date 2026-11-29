@@ -58,6 +58,17 @@ public final class DateUtils {
     }
 
     /**
+     * 周报撤回窗口的下界：上周一。
+     *
+     * <p>周报以「周一」为 start_date，一份周报天然在周末写；如果窗口只开「该周本身」，
+     * 周日晚上提交、周一发现错字就改不了，等于 0 天窗口。所以给到「本周 + 上周」，
+     * 即 start_date &gt;= 上周一 的周报可撤回，更早的只读。</p>
+     */
+    public static LocalDate weeklyWithdrawFrom() {
+        return mondayOf(today()).minusWeeks(1);
+    }
+
+    /**
      * 是否落在本周（周一 ~ 周日）。
      * 日报的撤回窗口用它：本周内的已提交日报可以自己撤回重填，跨周只能管理员解锁。
      */

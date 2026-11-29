@@ -41,13 +41,24 @@ public class WeeklySaveServlet extends BaseServlet {
             WeeklyReport target = id == null ? null : weeklyDao.findById(id.longValue());
             String backWeek = target == null ? DateUtils.today().toString()
                     : target.getStartDate().toString();
-            int rows = id == null ? 0 : weeklyDao.withdraw(id.longValue(), userId);
-            // 从「我的看板」的记录区撤回时原地回来，不要跳到周报编辑页
-            if ("mine".equals(Web.str(req, "back"))) {
-                redirect(req, resp, "/mine?tab=weekly&msg=" + (rows > 0 ? "withdrawn" : "locked") + "#records");
+            final boolean backMine = "mine".equals(Web.str(req, "back"));
+            // 窗口 = 本周 + 上周。下界同时写进 SQL（DAO 层），页面上的置灰只是提示，不是防线。
+            Date minStart = DateUtils.toSqlDate(DateUtils.weeklyWithdrawFrom());
+            int rows = id == null ? 0 : weeklyDao.withdraw(id.longValue(), userId, minStart);
+            if (rows > 0) {
+                redirect(req, resp, backMine
+                        ? "/mine?tab=weekly&msg=withdrawn#records"
+                        : "/weekly/edit?week=" + backWeek + "&msg=withdrawn");
                 return;
             }
-            redirect(req, resp, "/weekly/edit?week=" + backWeek + "&msg=" + (rows > 0 ? "withdrawn" : "locked"));
+            // 没撤成：区分「过了窗口」与「已不是可撤回状态」，提示文案不一样
+            boolean outOfWindow = target != null
+                    && target.getStatus() == WeeklyReport.STATUS_SUBMITTED
+                    && target.getStartDate().toLocalDate().isBefore(DateUtils.weeklyWithdrawFrom());
+            String msg = outOfWindow ? "weeklylocked" : "locked";
+            redirect(req, resp, backMine
+                    ? "/mine?tab=weekly&msg=" + msg + "#records"
+                    : "/weekly/edit?week=" + backWeek + "&msg=" + msg);
             return;
         }
 
@@ -62,7 +73,10 @@ public class WeeklySaveServlet extends BaseServlet {
         Long projectId = Web.lng(req, "projectId");
 
         String error = null;
-        if (Web.blank(summary) || summary.length() < 5) {
+        if (monday.isAfter(DateUtils.mondayOf(DateUtils.today()))) {
+            // 未来周没有任何意义，而且会让左列表出现「未来已提交」的怪状态；日报挡了未来，周报同样要挡
+            error = "还没到的周不能填写，周报最早只能写本周";
+        } else if (Web.blank(summary) || summary.length() < 5) {
             error = "本周总结至少写 5 个字";
         } else if (summary.length() > 3000) {
             error = "本周总结不能超过 3000 字";

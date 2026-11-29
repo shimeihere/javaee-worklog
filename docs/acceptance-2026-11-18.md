@@ -1023,3 +1023,69 @@ views/common/flash.jspf        + weeklocked / unlocked / unlock_* / expired
 跑完按 id 精确还原：删测试日报 49~52、删本次新增审计与站内信，
 11-28 那条被用例改写过的正文按 `sql/init.sql` 的种子文本改回，`updated_at` 复位为 `created_at`。
 库里最终 45 份日报 / 9 条审计 / 13 条消息，与测试前一致（未重灌 init.sql）。
+
+---
+
+## 23. 周报撤回补上时间窗，并堵住「未来周」（11-29）
+
+### 23.1 动机
+
+21 节把日报的撤回锁进了自然周，周报却还是老样子：
+`UPDATE weekly_report SET status=0 WHERE id=? AND user_id=? AND status=1`——只判状态，不看日期。
+同一份代码里两套口径，答辩时一眼就能被问住。
+
+而且周报这个洞的后果和日报不一样：`StatsDao` 的三处聚合（提交率 / 工时 / 排名）
+全部只读 `daily_report`，周报不参与任何数字；但汇总下钻里周报取的是
+`listByUser(userId, 1)`，**只列已提交的**。撤回一条三周前的周报，它在负责人明细里
+不是变成"草稿"，而是**整条消失**——比数字漂移更隐蔽，因为没人会去对账"这个人上周是不是少交了一份"。
+
+顺带发现第二个洞：`WeeklySaveServlet` 的校验只有「总结 5~3000 字」和「项目在可选范围内」，
+**没有任何日期上界**，`/weekly/edit?week=2026-12-14` 能直接提交一份还没发生的周报。
+日报挡了未来日期，周报漏了。
+
+### 23.2 规则
+
+- 周报撤回窗口 = **本周 + 上周**，即 `start_date >= 上周一`。
+- 为什么比日报宽一周：周报天然在周末写，窗口只开「该周本身」的话，周日提交、周一发现错字就改不了，等于 0 天窗口。
+- 更早的周报**归档只读，不提供解锁**。理由：周报不进统计，改错的代价只是内容要重写；而把 `ReportUnlock` 从日报泛化到周报要动它本身、`SummaryUnlockServlet`、兜底表单和审计标签四处，收益不匹配。这条不对称写进 README「已知取舍」第 8 条。
+- 未来周（`monday > 本周一`）保存和提交都拒，文案「还没到的周不能填写」，内容原样带回，不让用户重敲。
+
+### 23.3 代码落点
+
+```
+util/DateUtils.java           + weeklyWithdrawFrom()（上周一）
+dao/WeeklyReportDao.java      withdraw(id, userId, minStart)：SQL 加 AND start_date >= ?
+servlet/weekly/WeeklySaveServlet  撤回先算窗口下界；保存/提交换算周一后判未来周
+servlet/weekly/WeeklyFormSupport  + canWithdraw 属性
+dto/WeeklyRow.java            + isWithdrawable()
+views/weekly/edit.jsp         按钮按 canWithdraw 渲染 / 置灰 + 归档说明
+views/mine/index.jsp          周报行同样按 w.withdrawable 渲染
+views/common/flash.jspf       + weeklylocked
+```
+
+窗口下界写在 **SQL 里**，不只放在 Servlet 判：直接构造 POST 绕过页面时，`WHERE` 里的
+`start_date >= ?` 仍然是最后一道防线（实测影响 0 行）。
+
+### 23.4 用例与验证（tools/qa/qa-weekly.js，9 项全通过）
+
+```
+A 未来周保存草稿      200  页面出现「还没到的周不能填写」
+B 未来周提交          200  同上（挡在写库之前）
+C 本周周报撤回        302  msg=withdrawn
+D 窗口内重新提交      302  msg=submitted
+E 上周周报撤回        302  msg=withdrawn（赵琳 11-16 那条）
+F 上上周撤回          302  msg=weeklylocked，库里 status 仍是 1
+G 撤回他人周报        302  msg=locked（user_id 条件挡住，未生效）
+H 归档周页面          出现「已归档只读」提示 + 禁用按钮
+I 本周页面            仍有可撤回按钮
+SQL 层直测            窗口外 UPDATE 影响 0 行
+```
+
+跑完按 id 还原：删测试用的 `weekly_report id=90`，把 1 / 2 两行按基线改回 `status=1` 与原文；
+库里最终 45 份日报 / 4 份周报 / 9 条审计 / 13 条消息。
+
+### 23.5 顺带修掉的事故
+
+清理用例遗留时多删了一行 `daily_report id=55`（王帆今天那份草稿，内容 `QA验收：完成日报模块回归`）。
+按 `tools/qa/qa-daily.js` 里写入的默认值原样补回（`project_id=1`、`hours=8.0`、
+`content_plan='明天继续回归'`、`status=0`），id 保持不变，行数回到 45。

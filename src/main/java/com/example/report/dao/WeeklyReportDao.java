@@ -124,9 +124,15 @@ public class WeeklyReportDao extends BaseDao {
                 + "WHERE id = ? AND user_id = ? AND status = 0", Long.valueOf(id), Long.valueOf(userId));
     }
 
-    public int withdraw(long id, long userId) {
+    /**
+     * 撤回周报。窗口下界写在 SQL 里（start_date &gt;= from），不只在 Servlet 判，
+     * 避免绕过页面直接构造 POST 时把很旧的周报也撤回来 —— 下钻明细只列已提交的记录，
+     * 一撤回就整条从负责人视野里消失，事后无从对账。
+     */
+    public int withdraw(long id, long userId, Date minStart) {
         return update("UPDATE weekly_report SET status = 0, updated_at = NOW() "
-                + "WHERE id = ? AND user_id = ? AND status = 1", Long.valueOf(id), Long.valueOf(userId));
+                + "WHERE id = ? AND user_id = ? AND status = 1 AND start_date >= ?",
+                Long.valueOf(id), Long.valueOf(userId), minStart);
     }
 
     public long countByUserAndStatus(long userId, int status) {

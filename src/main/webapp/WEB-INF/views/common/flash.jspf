@@ -10,6 +10,7 @@
     <c:when test="${flashCode == 'submitted'}"><c:set var="flashText" value="已提交，进入部门统计口径"/><c:set var="flashType" value="ok"/></c:when>
     <c:when test="${flashCode == 'withdrawn'}"><c:set var="flashText" value="已撤回为草稿，可继续修改"/><c:set var="flashType" value="ok"/></c:when>
     <c:when test="${flashCode == 'weeklocked'}"><c:set var="flashText" value="只能撤回本周的日报；跨周的已进入汇总，要改请联系负责人解锁"/><c:set var="flashType" value="error"/></c:when>
+    <c:when test="${flashCode == 'weeklylocked'}"><c:set var="flashText" value="只能撤回本周和上周的周报，更早的已归档只读"/><c:set var="flashType" value="error"/></c:when>
     <c:when test="${flashCode == 'unlocked'}"><c:set var="flashText" value="已解锁为草稿，已通知本人重新提交，本次放行记入审计"/><c:set var="flashType" value="ok"/></c:when>
     <c:when test="${flashCode == 'unlock_none'}"><c:set var="flashText" value="没找到这个人这一天的日报，先确认账号和日期"/><c:set var="flashType" value="error"/></c:when>
     <c:when test="${flashCode == 'unlock_draft'}"><c:set var="flashText" value="这条已经是草稿，本人自己就能改，不用解锁"/><c:set var="flashType" value="error"/></c:when>
