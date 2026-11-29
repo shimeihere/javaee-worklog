@@ -25,7 +25,7 @@
 
 ## 快速开始
 
-需要 JDK 8、Maven 3.6+、MySQL 5.7/8.x、**Tomcat 9**（10 起改用 `jakarta.servlet`，本工程是 `javax.servlet`）。
+需要 JDK 8、Maven 3.6+、MySQL 5.7/8.x、**Tomcat 9**（10 起改用 `jakarta.servlet`，本工程是 `javax.servlet`）。完整部署步骤、配置覆盖方式与故障分支见 [DEPLOY.md](DEPLOY.md)。
 
 ```bash
 # 1. 建库 + 灌演示数据（会先 DROP DATABASE worklog）
@@ -175,6 +175,7 @@ $CATALINA_HOME/bin/startup.sh
 ```
 Worklog/
 ├─ pom.xml                      # war 打包，finalName=Worklog，源码级别 1.8
+├─ DEPLOY.md                    # 从零部署步骤 + 配置覆盖 + 故障分支 + 配对部署验证
 ├─ sql/init.sql                 # 建库 + 8 张表 + 演示数据（日期全部相对 CURDATE()）
 ├─ sql/refresh-demo-date.sql    # 只平移日期，不动业务数据
 ├─ docs/                        # 逐条验收记录
@@ -187,6 +188,7 @@ Worklog/
    │  ├─ filter/                # EncodingFilter / AuthFilter / FormTokenFilter
    │  ├─ servlet/               # 27 个 Servlet，按模块分包
    │  └─ util/                  # JDBCUtils / DateUtils / Web / RoleRouter / CalendarBuilder / Rhythm
+   ├─ resources/               # druid.properties（连接配置）+ druid.properties.template（部署模板）
    └─ webapp/
       ├─ login.jsp  apply.jsp
       ├─ css/  js/  fonts/      # 全站手写样式、本地 echarts、离线字体
@@ -212,6 +214,21 @@ node tools/qa/qa-daily.js   # 日报全状态流转
 ```
 
 断言的是 HTTP 状态码 + 响应内容片段，不是「肉眼看着对」。逐条记录在 [`docs/acceptance-2026-11-18.md`](docs/acceptance-2026-11-18.md)，包括三个「修复前是错的」用例。
+
+---
+
+## 配对部署验证
+
+搭档：范顺慧（学号 24110741105），仓库 <https://github.com/funshunhui180/tax-management-system>。
+
+本人仓库：<https://github.com/shimeihere/javaee-worklog.git>。从 `git clone` 开始、按 [DEPLOY.md](DEPLOY.md) 独立执行，不依赖本机隐式步骤。
+
+| 方向 | 环境 | 结果 | 证据 |
+|---|---|---|---|
+| 我部署搭档项目 | 待实测填写 | 待实测 | 待补：命令输出 / 访问截图 / issue |
+| 搭档部署我的项目 | 待实测填写 | 待实测 | 待补：搭档确认 / 访问截图 / issue |
+
+验证完成后把结果同步到 DEPLOY.md 的第 5 节，并在此处补上截图链接。
 
 ---
 
