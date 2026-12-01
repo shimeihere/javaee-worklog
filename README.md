@@ -210,6 +210,7 @@ Worklog/
 ├─ docs/                        # 逐条验收记录
 ├─ screenshots/                 # 各角色页面实拍
 ├─ tools/qa/                    # 接口级验收脚本（Node，需 Tomcat 在跑）
+├─ reports/                     # 课程实验报告，8 份 docx
 └─ src/main/
    ├─ java/com/example/report/
    │  ├─ entity/ dto/           # 实体 + 视图数据（*Row / CalendarDay / TimelineNode）
@@ -227,6 +228,27 @@ Worklog/
 ```
 
 分包按「实体 / 传输对象 / 数据访问 / 过滤器 / 控制器 / 工具」切，没有引入任何框架的分层约定。
+
+---
+
+## 实验报告
+
+八份课程实验报告在 [`reports/`](reports/)，docx 格式，图片全部内嵌，clone 下来直接能打开，不依赖 `screenshots/` 或 `shots/`。
+
+| 文件 | 内容 |
+|---|---|
+| [`实验一_JavaEE8开发环境搭建与Servlet基础.docx`](reports/实验一_JavaEE8开发环境搭建与Servlet基础.docx) | JDK 8 + Tomcat 9 部署、Servlet 生命周期 |
+| [`实验二_JSP_Servlet_MVC与JDBC_CRUD实践.docx`](reports/实验二_JSP_Servlet_MVC与JDBC_CRUD实践.docx) | MVC 分层与 JDBC CRUD |
+| [`实验三_会话过滤器JSTL与分层重构.docx`](reports/实验三_会话过滤器JSTL与分层重构.docx) | Session 会话、Filter 拦截、JSTL 视图 |
+| [`实验四_AI辅助编程入门与个人项目正式选题.docx`](reports/实验四_AI辅助编程入门与个人项目正式选题.docx) | 选题与需求边界 |
+| [`实验五_核心业务闭环与首次外部部署.docx`](reports/实验五_核心业务闭环与首次外部部署.docx) | 业务闭环、war 打包与部署 |
+| [`实验六_配对编程与搭档项目首次部署.docx`](reports/实验六_配对编程与搭档项目首次部署.docx) | 部署搭档项目，缺陷记录见 [tax-management-system#1](https://github.com/funshunhui180/tax-management-system/issues/1) |
+| [`实验七_双向部署确认与个人项目部署加固.docx`](reports/实验七_双向部署确认与个人项目部署加固.docx) | 双向部署确认、失败分支加固 |
+| [`实验八_GitHub最终项目提交与课程总结.docx`](reports/实验八_GitHub最终项目提交与课程总结.docx) | 提交记录与课程总结 |
+
+报告里的运行截图取自本仓库实际部署的工程，部署验证结论与「[配对部署验证](#配对部署验证)」一节一致，提交记录对应本仓库 `git log`。
+
+这八份报告是课程交付完成后归档进仓库的，因此 `git log` 的总提交数比实验八报告里记录的「32 次」多出归档这一次；报告里的数字和首页截图是交付时点抓取的快照，没有回改。归档提交不带源码改动，不影响该节「筛除 docs/chore 后有效 21 条」的口径。
 
 ---
 
