@@ -48,6 +48,19 @@ $CATALINA_HOME/bin/startup.sh
 
 ---
 
+## 配对部署验证
+
+与 [funshunhui180/tax-management-system](https://github.com/funshunhui180/tax-management-system)（范顺慧）结对互审：交换仓库与部署文档，各自在本人机器上从 `git clone` 起按对方文档独立部署，不改对方源码。
+
+| 方向 | 结果 | 说明 |
+|---|---|---|
+| 我部署对方 | 部分成功 | 构建、启动、登录与纳税人管理页正常；申报管理列表与新增返回 500 —— 对方 `sql/sys_taxpayer.sql` 的建表列名（`taxpayer_identify_no` / `company_name` / `legal_person` / `contact_phone`）与代码查询列名（`taxpayer_code` / `taxpayer_name` / `legal_person` / `phone`）不一致，且脚本未提供纳税人种子数据。记录见 [tax-management-system#1](https://github.com/funshunhui180/tax-management-system/issues/1) |
+| 对方部署本项目 | 成功 | 搭档在其本机 Windows 11 + JDK 11 + Tomcat 9.0.122 + MySQL 8 环境下，按 [DEPLOY.md](DEPLOY.md) 导入 `sql/init.sql` 建库、打包 WAR 放入 `webapps` 一次跑通，登录页访问正常；未修改任何源码，仅改本地 `druid.properties` 的数据库密码。记录见 [javaee-worklog#1](https://github.com/shimeihere/javaee-worklog/issues/1) |
+
+文档侧结论：`DEPLOY.md` 覆盖版本、建库、构建、启动、验证与四类失败分支，对方独立执行全程未卡住、未索取补充说明；工程在 JDK 11 运行时下同样可编译可跑通，`1.8` 字节码向下兼容成立。
+
+---
+
 ## 测试账号
 
 密码统一 `123456`。
